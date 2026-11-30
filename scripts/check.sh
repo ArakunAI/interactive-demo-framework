@@ -5,4 +5,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 node scripts/check.mjs demo.config.json examples/*.config.json
-node --test tests/
+node --test "tests/*.test.js"

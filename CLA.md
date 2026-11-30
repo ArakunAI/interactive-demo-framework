@@ -1,8 +1,8 @@
 # Arakun Demo Individual Contributor License Agreement
 
 Thank you for your interest in contributing to Arakun Demo ("the Project"),
-the code in ArakunHQ/demo-day, maintained by Ivan Karlo Aldrete Vasquez
-("Karlo Aldrete", "the Maintainer").
+the code in ArakunHQ/demo-day, maintained by Arakun
+("Arakun", "the Maintainer").
 
 By signing this Contributor License Agreement (CLA), by way of the automated
 check on your pull request, you accept the following terms for your present
