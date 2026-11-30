@@ -1,8 +1,8 @@
 // The audience API. Static files in site/ are served by Cloudflare's assets;
 // only /api/* reaches this code (see run_worker_first in wrangler.jsonc).
 //
-// Public:   POST /api/vote, /api/agent, /api/react, /api/ask   GET /api/results
-// Presenter (Authorization: Bearer RESET_TOKEN):   GET /api/questions   POST /api/reset, /api/stage
+// Public:   POST /api/vote, /api/agent, /api/react, /api/ask   GET /api/results, /api/overlay
+// Presenter (Authorization: Bearer RESET_TOKEN):   GET /api/questions   POST /api/reset, /api/stage, /api/overlay
 // Password (DECK_PASSWORD, any user name):   /deck/ — the slides and the presenter window
 
 const CORS = {
@@ -166,6 +166,28 @@ async function setStage(request, env) {
   return json(await results(env));
 }
 
+// The OBS overlay polls this twice a second, so it reads two small rows and nothing else.
+async function overlay(env) {
+  const { results: rows } = await env.DB.prepare(
+    "SELECT key, value FROM meta WHERE key IN ('overlay_on', 'overlay_slide')",
+  ).all();
+  const m = Object.fromEntries(rows.map(r => [r.key, r.value]));
+  return { on: m.overlay_on === 1, slide: m.overlay_slide || 0 };
+}
+
+async function setOverlay(request, env) {
+  if (!isPresenter(request, env)) return json({ error: 'Wrong token.' }, 401);
+  const b = await request.json().catch(() => null);
+  if (!b) return bad('Send on and/or slide.');
+  const set = env.DB.prepare('INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = ?2');
+  const writes = [];
+  if (typeof b.on === 'boolean') writes.push(set.bind('overlay_on', b.on ? 1 : 0));
+  if (Number.isInteger(b.slide) && b.slide >= 0 && b.slide < 100) writes.push(set.bind('overlay_slide', b.slide));
+  if (!writes.length) return bad('Send on (true or false) and/or slide (a number).');
+  await env.DB.batch(writes);
+  return json(await overlay(env));
+}
+
 async function reset(request, env) {
   if (!isPresenter(request, env)) return json({ error: 'Wrong reset token.' }, 401);
   await env.DB.batch([
@@ -182,6 +204,9 @@ async function reset(request, env) {
 // The deck has the script and the presenter tools, so it sits behind a password.
 // The browser asks once and sends it again for the presenter window.
 function deckAllowed(request, env) {
+  // OBS can't answer a password prompt, so the overlay passes the password as ?key=.
+  const key = new URL(request.url).searchParams.get('key');
+  if (key) return sameToken(key, env.DECK_PASSWORD);
   const header = request.headers.get('Authorization') || '';
   if (!header.startsWith('Basic ')) return false;
   let decoded = '';
@@ -224,6 +249,8 @@ export default {
       case 'GET /api/questions': return questions(request, env);
       case 'POST /api/reset': return reset(request, env);
       case 'POST /api/stage': return setStage(request, env);
+      case 'GET /api/overlay': return json(await overlay(env));
+      case 'POST /api/overlay': return setOverlay(request, env);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);

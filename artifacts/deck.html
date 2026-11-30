@@ -177,6 +177,7 @@
   body.presenter { overflow: auto; }
   #presenter { display: none; }
   body.presenter #viewport, body.presenter #bar, body.presenter #handle { display: none; }
+  body.embed #bar, body.embed #handle { display: none; }
   body.presenter #presenter { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr auto; gap: 20px 40px;
                               padding: 20px 32px 24px; min-height: 100vh; }
   #p-top { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 36px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -207,6 +208,7 @@
   .p-stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   #p-side .p-stages button { padding: 8px 4px; font-size: 13px; }
   #p-side .p-stages button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+  #p-side #p-overlay[aria-pressed="true"] { border-color: var(--amber); background: var(--amber); color: var(--ink); }
   .p-follow { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
   .p-follow input { accent-color: #ffb547; width: 16px; height: 16px; }
   .p-mono { font: 400 14px "Geist Mono", monospace; color: var(--muted); line-height: 1.55; }
@@ -560,6 +562,8 @@ Thank you, Brittany. Thanks, everyone.">
       <button data-stage="thanks" aria-pressed="false" title="Install line and thanks">Thanks</button>
     </div>
     <label class="p-follow"><input type="checkbox" id="p-follow" checked> The page follows the slides</label>
+    <div class="eyebrow">OBS overlay · arakun.dev/demo-day/overlay</div>
+    <button id="p-overlay" aria-pressed="false" title="Show the slides over the screen capture (O)">Slides on stream: off</button>
     <div class="eyebrow">Live votes</div>
     <div id="p-live" class="p-mono">Waiting for the vote page…</div>
     <div class="eyebrow">Agents</div>
@@ -573,7 +577,7 @@ Thank you, Brittany. Thanks, everyone.">
     <div class="eyebrow">Questions from the page <span id="p-qcount"></span></div>
     <div id="p-questions"><button id="p-qauth">Show questions</button></div>
     <button id="p-reset-votes">Reset votes</button>
-    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · + − text size · 1–4 winner · 0 live</div>
+    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · O overlay · + − text size · 1–4 winner · 0 live</div>
   </div>
 </div>
 
@@ -582,8 +586,10 @@ Thank you, Brittany. Thanks, everyone.">
   const slides = [...document.querySelectorAll('.slide')];
   const total = slides.length;
   const isPresenter = new URLSearchParams(location.search).has('presenter');
+  // Inside the OBS overlay (arakun.dev/demo-day/overlay): no controls; the overlay picks the slide.
+  const isEmbed = new URLSearchParams(location.search).has('embed');
   let channel = null;
-  try { channel = new BroadcastChannel('arakun-deck'); } catch (e) { /* a shared artifact has no origin */ }
+  try { if (!isEmbed) channel = new BroadcastChannel('arakun-deck'); } catch (e) { /* a shared artifact has no origin */ }
   let idx = 0;
 
   // Number the animated items so they come in one after the other.
@@ -741,6 +747,7 @@ Thank you, Brittany. Thanks, everyone.">
     try { history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1)); } catch (e) {}
     renderPresenter();
     followSlides();
+    overlaySlide();
     if (broadcast && channel) channel.postMessage({ idx });
   }
 
@@ -762,6 +769,7 @@ Thank you, Brittany. Thanks, everyone.">
   const clock = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s)) % 60).padStart(2, '0');
   let slideStart = Date.now();
   let followSlides = () => {};
+  let overlaySlide = () => {};
   let followedOnce = false;
 
   // "#N" and "Number N" in the script become the live leader, or the winner you picked.
@@ -906,6 +914,42 @@ Thank you, Brittany. Thanks, everyone.">
       sendStage(want);
     };
 
+    // The OBS overlay: O (or the button) lays the current slide over the screen capture.
+    // While it is on, every slide change goes to the overlay too.
+    let overlayOn = false;
+    const overlayBtn = document.getElementById('p-overlay');
+    const showOverlay = on => {
+      overlayOn = on;
+      overlayBtn.setAttribute('aria-pressed', String(on));
+      overlayBtn.textContent = 'Slides on stream: ' + (on ? 'ON' : 'off');
+    };
+    async function sendOverlay(body) {
+      let token = localStorage.getItem('deck-reset-token');
+      if (!token) {
+        token = (prompt('Reset token (from ~/.config/arakun-demo-day/reset-token):') || '').trim();
+        if (!token) return;
+      }
+      try {
+        const r = await fetch(BASE + '/overlay', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); overlayBtn.textContent = 'Wrong token'; return; }
+        if (!r.ok) throw new Error(r.status);
+        localStorage.setItem('deck-reset-token', token);
+        showOverlay((await r.json()).on);
+      } catch (e) {
+        overlayBtn.textContent = 'Overlay not reached (' + e.message + ')';
+      }
+    }
+    const toggleOverlay = () => { showOverlay(!overlayOn); sendOverlay({ on: overlayOn, slide: idx }); };
+    overlayBtn.onclick = toggleOverlay;
+    addEventListener('keydown', e => {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'o' || e.key === 'O')) toggleOverlay();
+    });
+    overlaySlide = () => { if (overlayOn) sendOverlay({ slide: idx }); };
+    fetch(BASE + '/overlay', { cache: 'no-store' }).then(r => r.json()).then(d => showOverlay(Boolean(d.on))).catch(() => {});
+
     // Questions from the page. Only the presenter reads them, with the reset token.
     let lastQ = 0, qTimer = null;
     async function loadQuestions(token) {
@@ -970,6 +1014,14 @@ Thank you, Brittany. Thanks, everyone.">
     if ('idx' in data && data.idx !== idx) go(data.idx, false);
     if ('winner' in data) setWinner(data.winner, false);
   };
+
+  if (isEmbed) {
+    document.body.classList.add('embed');
+    addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'arakun-deck') return;
+      if (Number.isInteger(e.data.slide) && e.data.slide !== idx) go(e.data.slide, false);
+    });
+  }
 
   go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false);
 })();
