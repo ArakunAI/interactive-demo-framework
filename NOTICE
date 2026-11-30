@@ -1,0 +1,12 @@
+Arakun Demo
+Copyright (C) 2026 Arakun
+
+Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+Commercial licenses are available from the copyright holder.
+
+This product uses software developed by third parties:
+
+- Geist and Geist Mono, loaded from Google Fonts, Copyright 2024 The Geist
+  Project Authors, licensed under the SIL Open Font License 1.1.
+- posthog-js, loaded at run time when analytics is configured, Copyright
+  PostHog Inc., licensed under MIT.

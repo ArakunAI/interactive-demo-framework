@@ -10,6 +10,9 @@
     ],
     "ask": [
       "Bash(./scripts/deploy.sh:*)",
+      "Bash(./scripts/setup.sh:*)",
+      "Bash(scripts/setup.sh:*)",
+      "Bash(./scripts/reset-votes.sh:*)",
       "Bash(scripts/deploy.sh:*)",
       "Bash(npx wrangler:*)",
       "Bash(npx --yes wrangler:*)",

@@ -1,0 +1,15 @@
+{
+  "name": "arakun-demo",
+  "private": true,
+  "description": "Interactive talks: a live vote, polls, reactions and questions, with a deck that shows them.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "./scripts/dev.sh",
+    "check": "./scripts/check.sh",
+    "deploy": "./scripts/deploy.sh"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

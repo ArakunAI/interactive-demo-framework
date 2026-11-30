@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Arakun Demo is broken, wrong or out of date.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For security issues, use a private advisory instead (see SECURITY.md).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Phone page (the audience)
+        - Deck (the slides)
+        - Presenter window
+        - Worker or API
+        - demo.config.json or its validation
+        - Scripts
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A vote that doesn't count, a slide that looks off or wrong text all count.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ./scripts/dev.sh and open the deck...
+        2. Vote on the phone page...
+        3. ...
+  - type: input
+    id: setup
+    attributes:
+      label: Where it runs
+      description: Local (./scripts/dev.sh) or deployed, and the commit if you know it.
+      placeholder: Local, main at 88d62a8 / demo.arakun.dev
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, OS and screen
+      placeholder: Safari on iPhone 16 / Firefox 140 on Arch Linux, 2560x1440
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: demo.config.json
+      description: The part of your config that matters, if any. Leave out keys and tokens.
+      render: json
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or console output
+      description: A screenshot of the problem, errors from the browser's developer console, or output from the Worker.

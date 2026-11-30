@@ -1,0 +1,161 @@
+{
+  "brand": {
+    "name": "Acme Cloud",
+    "url": "https://example.com",
+    "colors": {
+      "background": "#faf7f2",
+      "text": "#1b1b1f",
+      "accent": "#3d2bd8",
+      "onAccent": "#ffffff"
+    },
+    "fonts": {
+      "sans": "Georgia",
+      "mono": "Menlo"
+    }
+  },
+  "event": {
+    "name": "Launch Week",
+    "date": "Day 3",
+    "presenter": "Sam"
+  },
+  "vote": {
+    "question": "What should we ship next?",
+    "lede": "Pick one. We build the winner before Friday.",
+    "thanks": "Results are on the big screen.",
+    "options": [
+      {
+        "label": "Usage alerts",
+        "answer": "You hear about a spike before the bill does."
+      },
+      {
+        "label": "A Terraform provider",
+        "answer": "Your whole account in one plan."
+      },
+      {
+        "label": "Audit logs",
+        "answer": "Who changed what, and when."
+      },
+      {
+        "label": "Team roles",
+        "answer": "Give access by job, not by person."
+      },
+      {
+        "label": "A status page",
+        "answer": "One place to see what is up."
+      },
+      {
+        "label": "Longer log retention",
+        "answer": "Ninety days, not seven."
+      }
+    ]
+  },
+  "reactions": [
+    {
+      "id": "yes",
+      "label": "Yes please",
+      "icon": "thumb"
+    },
+    {
+      "id": "fast",
+      "label": "Ship it",
+      "icon": "bolt"
+    }
+  ],
+  "polls": [
+    {
+      "id": "size",
+      "question": "How big is your team?",
+      "options": [
+        {
+          "id": "solo",
+          "label": "Just me"
+        },
+        {
+          "id": "small",
+          "label": "2 to 10"
+        },
+        {
+          "id": "large",
+          "label": "More than 10"
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "question": "Where do you run today?",
+      "hint": "Pick the one that holds most of it.",
+      "options": [
+        {
+          "id": "aws",
+          "label": "AWS"
+        },
+        {
+          "id": "gcp",
+          "label": "Google Cloud"
+        },
+        {
+          "id": "own",
+          "label": "Our own servers"
+        }
+      ]
+    }
+  ],
+  "questions": false,
+  "deck": {
+    "slides": [
+      {
+        "type": "title",
+        "eyebrow": "Launch Week · Day 3",
+        "title": "You decide what ships **next.**",
+        "sub": "Six ideas. One vote.",
+        "notes": "Welcome back. [pause]\nToday *you* pick. [next]"
+      },
+      {
+        "type": "grid",
+        "eyebrow": "This week so far",
+        "title": "*3* launches in *2* days.",
+        "cells": [
+          {
+            "value": 1204,
+            "label": "new projects"
+          },
+          {
+            "value": 87,
+            "label": "countries"
+          },
+          {
+            "value": "4.2 s",
+            "label": "median deploy"
+          }
+        ],
+        "notes": "Three launches so far. [next]"
+      },
+      {
+        "type": "vote",
+        "time": 60,
+        "notes": "Scan the code. [wait 30 s]\n*Number N* is ahead. [next]"
+      },
+      {
+        "type": "winner",
+        "notes": "You picked *#N*. [next]"
+      },
+      {
+        "type": "poll",
+        "poll": "size",
+        "title": "Who is in the room?"
+      },
+      {
+        "type": "link",
+        "sub": "Docs, pricing and the changelog."
+      }
+    ]
+  },
+  "intro": {
+    "title": "Launch Week, day 3.",
+    "lede": "Stay on this page. You vote in a few minutes."
+  },
+  "thanks": {
+    "title": "See you tomorrow.",
+    "lede": "Day 4 starts at ten."
+  }
+}
