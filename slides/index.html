@@ -415,6 +415,7 @@ Thank Brittany and hand back.">
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
       <button data-w="0">Live</button><button data-w="1">1</button><button data-w="2">2</button><button data-w="3">3</button><button data-w="4">4</button>
     </div>
+    <button id="p-reset-votes">Reset votes</button>
   </div>
 </div>
 
@@ -591,6 +592,27 @@ Thank Brittany and hand back.">
     document.getElementById('p-nextb').onclick = () => go(idx + 1);
     document.getElementById('p-reset').onclick = () => { t0 = Date.now(); };
     document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWinner(+b.dataset.w));
+    // Reset lives only here, so its dialogs never show on the shared slides window.
+    document.getElementById('p-reset-votes').onclick = async () => {
+      let token = localStorage.getItem('deck-reset-token');
+      if (!token) {
+        token = (prompt('Reset token (from ~/.config/arakun-demo-day/reset-token):') || '').trim();
+        if (!token) return;
+      }
+      if (!confirm('Delete every vote and start a new round?')) return;
+      const out = document.getElementById('p-live');
+      try {
+        const r = await fetch(API.replace('/results', '/reset'), { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); out.textContent = 'Wrong reset token. Nothing was deleted.'; return; }
+        if (!r.ok) throw new Error(r.status);
+        localStorage.setItem('deck-reset-token', token);
+        setWinner(0);
+        renderLive(await r.json());
+        out.textContent = 'Votes reset. New round. ' + out.textContent;
+      } catch (e) {
+        out.textContent = 'Reset failed: ' + e.message + '. Try ./scripts/reset-votes.sh.';
+      }
+    };
   }
   if (channel) channel.onmessage = ({ data }) => {
     if ('idx' in data && data.idx !== idx) go(data.idx, false);

@@ -157,6 +157,10 @@
     if (!data || !data.counts) return;
     live.classList.remove('off');
     if (data.total !== shownTotal) animateTotal(data.total);
+    // The votes were reset since this phone voted: let it vote again.
+    const round = store.get('demo-day-round');
+    if (mine && data.round && round && Number(round) !== data.round) newRound();
+    if (mine && data.round && !round) store.set('demo-day-round', data.round);
     if (!mine) return; // Results show after you vote, so they don't sway you.
     opts.classList.add('voted');
     buttons.forEach(b => {
@@ -168,6 +172,19 @@
       b.setAttribute('aria-pressed', String(b.dataset.option === mine));
       b.setAttribute('aria-label', b.querySelector('.label').firstChild.textContent + ' ' + pct + ' percent');
     });
+  }
+
+  function newRound() {
+    mine = null;
+    store.set('demo-day-vote', '');
+    opts.classList.remove('voted');
+    buttons.forEach(b => {
+      b.setAttribute('aria-pressed', 'false');
+      b.removeAttribute('aria-label');
+      b.querySelector('.bar').style.width = '0';
+      b.querySelector('.tag').classList.remove('on');
+    });
+    say('New round. <b>Vote again.</b>');
   }
 
   function say(html) { status.innerHTML = html; }
@@ -208,6 +225,7 @@
       });
       const data = await r.json();
       if (!r.ok) { undo(before); say(data.error || 'That didn’t save. Try again.'); return; }
+      if (data.round) store.set('demo-day-round', data.round);
       render(data);
       say(before ? 'Changed to <b>#' + option + '</b>. Tap another to change again.'
                  : 'You voted <b>#' + option + '</b>. Watch the stream: the winner gets fixed live.');

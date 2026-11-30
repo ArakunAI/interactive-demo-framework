@@ -5,7 +5,7 @@ const CORS = {
   // The slides run from a local file, so any origin may read the results.
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 // A shared network (an office, a phone carrier) can hold several voters,
@@ -20,15 +20,17 @@ function json(body, status = 200) {
 }
 
 async function results(env) {
-  const { results: rows } = await env.DB.prepare(
-    'SELECT option, COUNT(*) AS votes FROM votes GROUP BY option',
-  ).all();
+  const [{ results: rows }, meta] = await env.DB.batch([
+    env.DB.prepare('SELECT option, COUNT(*) AS votes FROM votes GROUP BY option'),
+    env.DB.prepare("SELECT value FROM meta WHERE key = 'round'"),
+  ]);
+  const round = meta.results[0] ? meta.results[0].value : 1;
   const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
   for (const r of rows) counts[r.option] = r.votes;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const top = Math.max(...Object.values(counts));
   const leaders = Object.keys(counts).filter(k => total > 0 && counts[k] === top).map(Number);
-  return { counts, total, leaders };
+  return { counts, total, leaders, round };
 }
 
 async function sha256(text) {
@@ -61,12 +63,31 @@ async function vote(request, env) {
   return json({ ...(await results(env)), changed: Boolean(known) });
 }
 
+// Same length check first, then compare every byte, so timing says nothing about the token.
+function sameToken(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function reset(request, env) {
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!sameToken(given, env.RESET_TOKEN)) return json({ error: 'Wrong reset token.' }, 401);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM votes'),
+    env.DB.prepare("UPDATE meta SET value = value + 1 WHERE key = 'round'"),
+  ]);
+  return json(await results(env));
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (pathname === '/api/results' && request.method === 'GET') return json(await results(env));
     if (pathname === '/api/vote' && request.method === 'POST') return vote(request, env);
+    if (pathname === '/api/reset' && request.method === 'POST') return reset(request, env);
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
   },

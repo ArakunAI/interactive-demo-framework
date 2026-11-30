@@ -9,6 +9,7 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 | `src/worker.js` | The vote API: `POST /api/vote`, `GET /api/results`. Counts live in D1, one row per voter. |
 | `migrations/` | The D1 table. |
 | `scripts/results.sh` | Prints the vote counts. Needs `POSTHOG_PERSONAL_API_KEY`. |
+| `scripts/reset-votes.sh` | Deletes every vote and starts a new round. Needs the reset token. |
 | `scripts/deploy.sh` | Publishes `site/` to Cloudflare with wrangler. Claude Code asks before it runs. |
 | `DEMO.md` | Run of show, checklist and the prompts for each demo. |
 | `CLAUDE.md` | Rules for the agents: English, small changes, secrets through the card. |
@@ -36,8 +37,16 @@ The slides and the QR code (`site/qr.svg`) point at this address.
 The page shows the results only after you vote, so they don't sway anyone. You can change
 your vote; it never counts twice. More than 6 voters from one network get refused.
 
-Clear the votes before the call (it removes the test votes too):
+### Reset the votes
 
-```sh
-npx wrangler d1 execute arakun-demo-day --remote --command "DELETE FROM votes"
-```
+A reset deletes every vote and starts a new round. Phones that voted before see
+"New round. Vote again." and can vote again. It needs the reset token: the Worker
+secret `RESET_TOKEN`, with a copy in `~/.config/arakun-demo-day/reset-token` on Rik's
+machine (never in this repo).
+
+- **Presenter window:** press **P** on the slides, then **Reset votes**. It asks for the
+  token once and remembers it in that browser.
+- **Terminal:** `./scripts/reset-votes.sh` (reads `RESET_TOKEN` or the file above).
+
+To change the token: write a new one to the file, then
+`tr -d '\n' < ~/.config/arakun-demo-day/reset-token | npx wrangler secret put RESET_TOKEN`.

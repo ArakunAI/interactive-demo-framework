@@ -14,7 +14,8 @@ Arakun goes first. About 5 minutes.
 - [ ] Save `POSTHOG_PERSONAL_API_KEY` in Arakun's secret card once, before the call, so the
       results check works in demo 4. Or let the card come up live in demo 4.
 - [ ] `git checkout -- site` so every demo starts from the clean page.
-- [ ] Clear the test votes: `npx wrangler d1 execute arakun-demo-day --remote --command "DELETE FROM votes"`.
+- [ ] Reset the votes right before you go on: **Reset votes** in the presenter window, or
+      `./scripts/reset-votes.sh`.
 - [ ] Open slide 14 and check the dot is amber. Grey means the slides can't reach the vote API.
 
 ## Order
