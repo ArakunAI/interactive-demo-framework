@@ -1,13 +1,13 @@
 # Run of show
 
 PostHog Community Demo Day, Mon Nov 30, 12:00 Chicago time, on PostHog's Discord.
-Arakun goes first. The script is planned at 6:28; Brittany's limit is 10 minutes.
+Arakun goes first. The script is planned at 7:08; Brittany's limit is 10 minutes.
 
 ## Before you share your screen
 
 - [ ] Open this repo as a project in Arakun.
 - [ ] Turn on Redacted mode. Turn off system notifications.
-- [ ] Open `slides/index.html` in Chrome. Press **P** for the presenter window, then **H**
+- [ ] Open `artifacts/deck.html` in Chrome. Press **P** for the presenter window, then **H**
       to hide the control bar. Share only the slides window. Keep the presenter window on
       your other screen: it is your script.
 - [ ] In the presenter window, click **Show questions** and paste the token from
@@ -30,7 +30,9 @@ Arakun goes first. The script is planned at 6:28; Brittany's limit is 10 minutes
 | 14 | 2:40 | Vote (about 20 s), then switch to Arakun and show the demo that leads. |
 | 15 | 0:15 | The winner and the percentages fill in by themselves. Press 1–4 to override, 0 for live. |
 | 16 | 0:45 | 11 installs. The agent poll fills in live. Read one question from the page. |
-| 17 | 0:20 | arakun.dev, the stars. Thank Brittany. |
+| 17 | 0:20 | This deck is an artifact: the Artifacts tab, and Share by link. |
+| 18 | 0:20 | How the vote worked: phone, Worker, this deck, and PostHog. |
+| 19 | 0:20 | arakun.dev, the stars. Thank Brittany. |
 
 ## What the audience can do
 
@@ -99,3 +101,10 @@ shows that I saved it." The counts come back.
 - An agent is slow: keep talking over the others. The winner is enough.
 - Votes don't show up: count the replies in the Discord chat instead.
 - Deploy fails: the change is already on screen. Publishing is a bonus.
+
+## After the call
+
+- Share the deck: open it in Arakun's Artifacts tab, press **Share**, and post the
+  artifacts.arakun.dev link in the chat. The shared copy is the deck as it was then;
+  its live parts keep reading the vote page while that stays up.
+- Post the GitHub star count, as slide 19 promises.
