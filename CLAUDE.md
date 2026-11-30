@@ -7,7 +7,7 @@ every message you write.
 - Keep each change small. The page is `site/index.html`: one file, no build step.
 - Use the brand: black `#0b0b0b`, white `#f2f2f2`, one amber accent `#ffb547`,
   Geist and Geist Mono. No other colors.
-- Don't touch `slides/`. That is the presentation.
+- Don't touch `artifacts/deck.html`. That is the presentation.
 - Don't rename the `demo_vote` event or its `option` property. The vote count reads them.
 - To publish, run `./scripts/deploy.sh`. Don't call wrangler any other way.
 - Secrets: never ask for an API key, token or password in a chat message. Ask with

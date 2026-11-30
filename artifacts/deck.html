@@ -143,6 +143,36 @@
   .ag.top .nm, .ag.top .v { color: var(--amber); }
   .ag .v { font: 400 22px "Geist Mono", monospace; color: var(--muted); text-align: right; }
 
+  /* Slide 17: the three facts about artifacts. */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 44px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 24px 24px 26px; background: #111; }
+  .card .k { font: 500 22px "Geist Mono", monospace; color: var(--amber); }
+  .card h3 { margin-top: 14px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  .card p { margin-top: 8px; font-size: 19px; line-height: 1.4; color: var(--muted); }
+
+  /* Slide 18: how the vote travelled, with dots running along the arrows. */
+  .flow { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: center; margin-top: 44px; }
+  .node { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; background: #111; min-height: 148px; }
+  .node.hot { border-color: var(--amber); }
+  .node .eyebrow { font-size: 12px; }
+  .node h3 { margin-top: 10px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  .node p { margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--muted); }
+  .node b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wire { position: relative; height: 2px; background: var(--line); }
+  .wire::after { content: ""; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 8px solid var(--line); border-right: 0; }
+  .wire i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+            animation: run 1.6s linear infinite; }
+  .wire i:nth-child(2) { animation-delay: .8s; }
+  @keyframes run { from { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { left: calc(100% - 8px); opacity: 0; } }
+  .branch { display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; margin-top: 0; }
+  .drop { grid-column: 1; justify-self: center; position: relative; width: 2px; height: 40px; background: var(--line); }
+  .drop i { position: absolute; left: -3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); animation: drop 1.6s linear infinite .4s; }
+  @keyframes drop { from { top: 0; opacity: 0; } 20% { opacity: 1; } to { top: calc(100% - 8px); opacity: 0; } }
+  .ph { grid-column: 1 / 4; border: 1px dashed var(--line); border-radius: 12px;
+        padding: 14px 20px; font-size: 18px; color: var(--muted); }
+  .ph b { color: var(--text); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .wire i, .drop i { animation: none; opacity: 0; } }
+
   /* Presenter view (P): a teleprompter for the script, the clocks, and what the audience sends. */
   body.presenter { overflow: auto; }
   #presenter { display: none; }
@@ -386,7 +416,7 @@ OK. *Number N* is winning. Let me show you. [switch to Arakun]
           </div>
         </div>
         <div class="a" style="text-align:center">
-          <img class="qr" src="../site/qr.svg" alt="QR code for arakun-demo.rikvisser.dev" style="width:240px;height:240px;padding:10px">
+          <img class="qr" src="https://arakun-demo.rikvisser.dev/qr.svg" alt="QR code for arakun-demo.rikvisser.dev" style="width:240px;height:240px;padding:10px">
           <div class="mono" style="margin-top:18px;font-size:24px;line-height:1.25">arakun-demo<span class="amber">.</span><br>rikvisser.dev</div>
           <div class="tally live-dot"><span class="dot"></span><b class="total">0</b> <span class="votes-word">votes</span> so far</div>
         </div>
@@ -436,7 +466,48 @@ And if something would stop you, write it in the box. I’m reading them now. [r
     <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
   </section>
 
-  <!-- 17 -->
+  <!-- 17 · artifacts -->
+  <section class="slide" data-name="This deck is an artifact" data-time="20" data-notes="One more thing. [pause]
+*This deck is an artifact.* [pause]
+When a page explains better than text, the agent makes one. A diagram, a report, a deck.
+It lives in your project. And *Share* gives you a link anyone can open.
+I'll share this one in the chat after the call. [next]">
+    <div class="pad">
+      <div class="eyebrow a">One more thing · Artifacts</div>
+      <h2 class="title a" style="margin-top:16px;font-size:96px;letter-spacing:-.045em">This deck is an <span class="amber mark">artifact.</span></h2>
+      <p class="sub a" style="margin-top:22px;font-size:30px">When a page explains better than text, the agent makes one.</p>
+      <div class="cards">
+        <div class="card a"><div class="k">artifacts/</div><h3>One file in your project</h3><p>Plain HTML. It opens in the Artifacts tab and reloads when the agent changes it.</p></div>
+        <div class="card a"><div class="k">No asking</div><h3>Made when it helps</h3><p>Diagrams, charts, reports, decks. A card in the chat opens it.</p></div>
+        <div class="card a"><div class="k">artifacts.arakun.dev</div><h3>Share by link</h3><p>One click gives a link anyone can open, no sign-in. Stop sharing ends it.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 18 · behind the scenes -->
+  <section class="slide" data-name="How the vote worked" data-time="20" data-notes="And here is how the vote worked. [pause]
+Your phone talks to a small Cloudflare Worker. This deck asks it every two seconds.
+Every vote also goes to *PostHog*. Your questions only reached my screen. [pause]
+*An agent in Arakun built all of it this morning*, from Karlo's slides. [next]">
+    <div class="pad">
+      <div class="eyebrow a live-dot"><span class="dot"></span>Behind the scenes · <span class="total">0</span> <span class="votes-word">votes</span> today</div>
+      <h2 class="title a" style="margin-top:16px;font-size:80px;letter-spacing:-.04em">How the vote worked.</h2>
+      <div class="flow a">
+        <div class="node"><div class="eyebrow">Your phone</div><h3>The vote page</h3><p>Votes, reactions, the agent poll and your questions.</p></div>
+        <div class="wire"><i></i><i></i></div>
+        <div class="node"><div class="eyebrow">Cloudflare Worker</div><h3>One small API</h3><p>D1 keeps one row per phone. Questions need my token.</p></div>
+        <div class="wire"><i></i><i></i></div>
+        <div class="node hot"><div class="eyebrow">This deck</div><h3>An artifact</h3><p>Asks the Worker every <b>2 s</b>. Reactions fly up the side.</p></div>
+      </div>
+      <div class="branch a"><div class="drop"><i></i></div></div>
+      <div class="branch a" style="margin-top:0"><div class="ph"><b>PostHog</b> gets every vote as <span class="mono" style="color:var(--amber)">demo_vote</span>. Arakun's PostHog tab shows them.</div></div>
+      <p class="sub a" style="margin-top:28px;font-size:26px">An agent in Arakun built the deck, the page and the Worker this morning.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 19 -->
   <section class="slide" data-name="One link" data-time="20" data-notes="One link: *arakun.dev*. One line to install. [pause]
 Right now we have *5* GitHub stars. We’ll post the count when this call ends. [pause]
 Thank you, Brittany. Thanks, everyone.">
@@ -497,7 +568,8 @@ Thank you, Brittany. Thanks, everyone.">
   const slides = [...document.querySelectorAll('.slide')];
   const total = slides.length;
   const isPresenter = new URLSearchParams(location.search).has('presenter');
-  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('arakun-deck') : null;
+  let channel = null;
+  try { channel = new BroadcastChannel('arakun-deck'); } catch (e) { /* a shared artifact has no origin */ }
   let idx = 0;
 
   // Number the animated items so they come in one after the other.
@@ -647,7 +719,7 @@ Thank you, Brittany. Thanks, everyone.">
     if ('live' in slides[idx].dataset) poll();
     document.getElementById('count').textContent = (idx + 1) + ' / ' + total;
     document.querySelector('#progress i').style.width = ((idx + 1) / total * 100) + '%';
-    history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1));
+    try { history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1)); } catch (e) {}
     renderPresenter();
     if (broadcast && channel) channel.postMessage({ idx });
   }

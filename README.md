@@ -4,7 +4,7 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 
 | Path | What it is |
 | --- | --- |
-| `slides/index.html` | The presentation. Open it in Chrome. |
+| `artifacts/deck.html` | The presentation, as an Arakun artifact: it shows in the Artifacts tab, and Share makes a link on artifacts.arakun.dev. Open it in Chrome to present. |
 | `site/index.html` | The vote page the audience opens. It shows live results after you vote and sends `demo_vote` to PostHog. The agents edit it live. |
 | `src/worker.js` | The audience API: votes, the agent poll, reactions and questions, in D1. Questions and reset need the token. |
 | `migrations/` | The D1 table. |
