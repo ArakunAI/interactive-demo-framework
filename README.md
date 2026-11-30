@@ -5,7 +5,9 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 | Path | What it is |
 | --- | --- |
 | `slides/index.html` | The presentation. Open it in Chrome. |
-| `site/index.html` | The vote page the audience opens. It sends `demo_vote` to PostHog. The agents edit it live. |
+| `site/index.html` | The vote page the audience opens. It shows live results after you vote and sends `demo_vote` to PostHog. The agents edit it live. |
+| `src/worker.js` | The vote API: `POST /api/vote`, `GET /api/results`. Counts live in D1, one row per voter. |
+| `migrations/` | The D1 table. |
 | `scripts/results.sh` | Prints the vote counts. Needs `POSTHOG_PERSONAL_API_KEY`. |
 | `scripts/deploy.sh` | Publishes `site/` to Cloudflare with wrangler. Claude Code asks before it runs. |
 | `DEMO.md` | Run of show, checklist and the prompts for each demo. |
@@ -19,11 +21,23 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 | H | Hide or show the control bar |
 | P | Presenter window with notes and a clock. It stays on the same slide as the main window. |
 | F | Full screen |
-| 1–4 on slide 15 | Set the vote winner |
+| 1–4 on slide 15 | Pick the winner by hand. 0 goes back to the live result. |
+
+Slides 14 and 15 read the live votes from `https://arakun-demo.rikvisser.dev/api/results` every 2 seconds:
+the bars and the count on 14, the winner and the percentages on 15.
 
 ## Vote page
 
 Live at **https://arakun-demo.rikvisser.dev** (Worker `arakun-demo-day` in Rik's RIVI
 Cloudflare account, which owns the zone). Open `site/index.html` in a browser to try it
 locally. To publish, log in with `npx wrangler login` once, then run `./scripts/deploy.sh`.
-The slides still point at `arakun.dev/vote`; that needs a route on the arakun.dev site.
+The slides and the QR code (`site/qr.svg`) point at this address.
+
+The page shows the results only after you vote, so they don't sway anyone. You can change
+your vote; it never counts twice. More than 6 voters from one network get refused.
+
+Clear the votes before the call (it removes the test votes too):
+
+```sh
+npx wrangler d1 execute arakun-demo-day --remote --command "DELETE FROM votes"
+```

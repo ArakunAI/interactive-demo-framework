@@ -1,9 +1,22 @@
 {
-  // Static assets only: the vote page in site/.
+  // The vote page (site/) and its small API (src/worker.js) with live counts in D1.
   // For now it lives on Rik's domain, in the RIVI account that owns the zone.
   "name": "arakun-demo-day",
   "account_id": "11cac7608b348e25e8e8bd377ff3e2fa",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" },
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "arakun-demo-day",
+      "database_id": "d9cbb548-3318-4845-bffe-1ddfb5d91dac",
+      "migrations_dir": "migrations"
+    }
+  ],
   "routes": [{ "pattern": "arakun-demo.rikvisser.dev", "custom_domain": true }]
 }

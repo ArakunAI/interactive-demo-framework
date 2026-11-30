@@ -2,81 +2,245 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
 <title>Vote · Arakun at PostHog Demo Day</title>
+<meta name="description" content="Which one hurts most with your agents today? Vote, and watch Arakun fix the winner live.">
+<link rel="icon" href="https://doop.arakun.dev/a/GToC69rXx3.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-  :root { --black: #0b0b0b; --text: #f2f2f2; --muted: #a3a3a3; --faint: #737373; --line: #2b2b2b; --amber: #ffb547; --ink: #151515; }
+  :root { --black: #0b0b0b; --text: #f2f2f2; --muted: #a3a3a3; --faint: #737373; --line: #2b2b2b; --card: #151515;
+          --amber: #ffb547; --ink: #151515; --ease: cubic-bezier(.2, .8, .2, 1); }
   * { margin: 0; box-sizing: border-box; }
   body { min-height: 100vh; background: var(--black); color: var(--text); font-family: "Geist", system-ui, sans-serif;
-         -webkit-font-smoothing: antialiased; display: flex; justify-content: center; padding: 48px 20px; }
+         -webkit-font-smoothing: antialiased; display: flex; justify-content: center;
+         padding: max(40px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom)); }
   main { width: 100%; max-width: 560px; }
-  .eyebrow { font: 500 13px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  h1 { margin-top: 12px; font-size: 36px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
-  .opts { margin-top: 28px; display: grid; gap: 10px; }
-  button.opt { appearance: none; width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center;
-         padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: #151515; color: var(--text);
-         font: 600 19px "Geist", sans-serif; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .eyebrow { font: 500 12px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .raccoon { width: 44px; flex: none; }
+  h1 { margin-top: 14px; font-size: clamp(30px, 8vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; }
+  .lede { margin-top: 10px; font-size: 17px; color: var(--muted); line-height: 1.45; }
+
+  .live { margin-top: 18px; display: flex; align-items: center; gap: 10px; font: 500 13px "Geist Mono", monospace;
+          letter-spacing: .04em; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); animation: breathe 2s ease-in-out infinite; }
+  .live.off .dot { background: var(--faint); animation: none; }
+  @keyframes breathe { 50% { opacity: .3; } }
+  #total { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .opts { margin-top: 20px; display: grid; gap: 10px; }
+  button.opt { appearance: none; position: relative; overflow: hidden; width: 100%; padding: 0; border-radius: 12px;
+         border: 1px solid var(--line); background: var(--card); color: var(--text); text-align: left; cursor: pointer;
+         font: 600 18px "Geist", sans-serif; transition: border-color .2s, transform .12s var(--ease);
+         -webkit-tap-highlight-color: transparent; }
   button.opt:hover { border-color: var(--faint); }
+  button.opt:active { transform: scale(.985); }
   button.opt:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   button.opt[aria-pressed="true"] { border-color: var(--amber); }
-  button.opt:disabled { cursor: default; }
-  .num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center; font-size: 17px; }
+  .row { position: relative; z-index: 1; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 15px 16px; }
+  .num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center;
+         font-size: 17px; transition: background .25s, border-color .25s, color .25s; }
   button.opt[aria-pressed="true"] .num { border-color: var(--amber); background: var(--amber); color: var(--ink); }
-  #done { margin-top: 24px; font-size: 18px; color: var(--muted); min-height: 1.4em; }
-  footer { margin-top: 48px; font: 400 13px "Geist Mono", monospace; color: var(--faint); }
-  footer code { color: var(--text); }
-  footer .url { color: var(--amber); }
+  .opts:not(.voted) .pct { display: none; }
+  .pct { font: 500 15px "Geist Mono", monospace; color: var(--muted); font-variant-numeric: tabular-nums; opacity: 0;
+         transition: opacity .4s; min-width: 3.2em; text-align: right; }
+  /* The result bar fills the button from the left once you've voted. */
+  .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: #1f1f1f; transition: width .9s var(--ease); }
+  button.opt[aria-pressed="true"] .bar { background: rgba(255, 181, 71, .14); }
+  .voted .pct { opacity: 1; }
+  .tag { display: inline-block; margin-left: 8px; padding: 2px 6px; border-radius: 4px; font: 500 11px "Geist Mono", monospace;
+         letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px; background: var(--amber); color: var(--ink);
+         opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s var(--ease); }
+  .tag.on { opacity: 1; transform: none; }
+
+  /* The ring that bursts out of a tapped number. */
+  .burst { position: absolute; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--amber);
+           pointer-events: none; animation: burst .7s var(--ease) forwards; }
+  @keyframes burst { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+
+  #status { margin-top: 16px; min-height: 1.5em; font-size: 16px; color: var(--muted); }
+  #status b { color: var(--text); font-weight: 600; }
+
+  .install { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .install p { font-size: 15px; color: var(--muted); }
+  .cmd { margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 8px;
+         background: var(--card); border: 1px solid var(--line); font: 400 14px "Geist Mono", monospace; overflow: hidden; }
+  .cmd code { flex: 1; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cmd .prompt { color: var(--faint); }
+  .cmd .url { color: var(--amber); }
+  #copy { appearance: none; flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px;
+          padding: 6px 10px; font: 500 13px "Geist", sans-serif; cursor: pointer; transition: color .15s, border-color .15s; }
+  #copy:hover { color: var(--text); border-color: var(--faint); }
+  #copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .links { margin-top: 14px; font-size: 15px; }
+  .links a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--faint); }
+  .links a:hover { text-decoration-color: var(--amber); }
+
+  .rise { opacity: 0; transform: translateY(12px); animation: rise .6s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rise { animation: none; opacity: 1; transform: none; }
+    .bar, .num, .tag { transition: none; }
+    .dot { animation: none; }
+    .burst { display: none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Arakun · PostHog Community Demo Day</div>
-  <h1>Which one hurts most with your agents today?</h1>
+  <header class="rise" style="--i:0">
+    <div class="eyebrow">Arakun · PostHog Community Demo Day</div>
+    <img class="raccoon" src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="Arakun">
+  </header>
+  <h1 class="rise" style="--i:1">Which one hurts most with your agents today?</h1>
+  <p class="lede rise" style="--i:2">Tap one. The winner is what we fix live, on stream.</p>
+
+  <div class="live rise" style="--i:3" id="live" aria-live="polite"><span class="dot"></span><span><span id="total">0</span> <span id="votes-word">votes</span> so far</span></div>
 
   <div class="opts" role="group" aria-label="Vote options">
-    <button class="opt" data-option="1" aria-pressed="false"><span class="num">1</span><span>I can’t tell which agent needs me.</span></button>
-    <button class="opt" data-option="2" aria-pressed="false"><span class="num">2</span><span>My agents step on each other.</span></button>
-    <button class="opt" data-option="3" aria-pressed="false"><span class="num">3</span><span>I have to sit and watch.</span></button>
-    <button class="opt" data-option="4" aria-pressed="false"><span class="num">4</span><span>I paste secrets into chat.</span></button>
+    <button class="opt rise" style="--i:4" data-option="1" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">1</span><span class="label">I can’t tell which agent needs me.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
+    <button class="opt rise" style="--i:5" data-option="2" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">2</span><span class="label">My agents step on each other.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
+    <button class="opt rise" style="--i:6" data-option="3" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">3</span><span class="label">I have to sit and watch.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
+    <button class="opt rise" style="--i:7" data-option="4" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">4</span><span class="label">I paste secrets into chat.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
   </div>
 
-  <p id="done" aria-live="polite"></p>
+  <p id="status" aria-live="polite"></p>
 
-  <footer>
-    Try it: <code>curl -fsSL <span class="url">https://arakun.dev/install</span> | sh</code>
-  </footer>
+  <section class="install rise" style="--i:8">
+    <p>Try Arakun yourself. One line, on Linux and macOS:</p>
+    <div class="cmd"><code><span class="prompt">$ </span>curl -fsSL <span class="url">https://arakun.dev/install</span> | sh</code><button id="copy" aria-label="Copy the install command">Copy</button></div>
+    <p class="links"><a href="https://arakun.dev">arakun.dev</a> · <a href="https://github.com/ArakunHQ/arakun">GitHub</a></p>
+  </section>
 </main>
 
-<script src="https://unpkg.com/posthog-js/dist/array.full.js"></script>
+<script src="https://unpkg.com/posthog-js@1/dist/array.full.js"></script>
 <script>
+(() => {
   // Arakun's PostHog project. This is the public browser key, safe to ship in a page.
-  posthog.init('phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ', {
+  if (window.posthog) posthog.init('phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ', {
     api_host: 'https://us.i.posthog.com',
     person_profiles: 'identified_only',
   });
+  const track = (event, props) => { try { window.posthog && posthog.capture(event, props); } catch (e) {} };
 
   const buttons = [...document.querySelectorAll('button.opt')];
-  const done = document.getElementById('done');
+  const status = document.getElementById('status');
+  const totalEl = document.getElementById('total');
+  const live = document.getElementById('live');
+  const opts = document.querySelector('.opts');
 
-  function showVoted(option) {
-    buttons.forEach(b => {
-      b.disabled = true;
-      b.setAttribute('aria-pressed', String(b.dataset.option === option));
-    });
-    done.textContent = 'Thanks. You voted #' + option + '. Watch the stream for the result.';
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  let voter = store.get('demo-day-voter');
+  if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('demo-day-voter', voter); }
+  let mine = store.get('demo-day-vote');
+  let shownTotal = 0;
+
+  // Count the total up or down to the new value instead of jumping.
+  function animateTotal(to) {
+    const from = shownTotal, t0 = performance.now();
+    shownTotal = to;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 500);
+      totalEl.textContent = Math.round(from + (to - from) * p);
+      document.getElementById('votes-word').textContent = to === 1 ? 'vote' : 'votes';
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
-  // One vote per browser, so a reload doesn't count twice.
-  const previous = localStorage.getItem('demo-day-vote');
-  if (previous) showVoted(previous);
+  function render(data) {
+    if (!data || !data.counts) return;
+    live.classList.remove('off');
+    if (data.total !== shownTotal) animateTotal(data.total);
+    if (!mine) return; // Results show after you vote, so they don't sway you.
+    opts.classList.add('voted');
+    buttons.forEach(b => {
+      const n = data.counts[b.dataset.option] || 0;
+      const pct = data.total ? Math.round(n / data.total * 100) : 0;
+      b.querySelector('.bar').style.width = pct + '%';
+      b.querySelector('.pct').textContent = pct + '%';
+      b.querySelector('.tag').classList.toggle('on', data.leaders.length === 1 && data.leaders[0] === Number(b.dataset.option));
+      b.setAttribute('aria-pressed', String(b.dataset.option === mine));
+      b.setAttribute('aria-label', b.querySelector('.label').firstChild.textContent + ' ' + pct + ' percent');
+    });
+  }
 
-  buttons.forEach(b => b.addEventListener('click', () => {
-    const option = b.dataset.option;
-    posthog.capture('demo_vote', { option: Number(option), label: b.textContent.trim().slice(1).trim() });
-    localStorage.setItem('demo-day-vote', option);
-    showVoted(option);
-  }));
+  function say(html) { status.innerHTML = html; }
+
+  async function poll() {
+    try {
+      const r = await fetch('/api/results', { cache: 'no-store' });
+      if (r.ok) render(await r.json()); else live.classList.add('off');
+    } catch (e) { live.classList.add('off'); }
+  }
+
+  function burst(button) {
+    const num = button.querySelector('.num');
+    const ring = document.createElement('span');
+    ring.className = 'burst';
+    ring.style.left = num.offsetLeft + 16 + 'px';
+    ring.style.top = num.offsetTop + 'px';
+    num.parentElement.parentElement.appendChild(ring);
+    setTimeout(() => ring.remove(), 800);
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+
+  async function vote(button) {
+    const option = button.dataset.option;
+    if (option === mine) return;
+    const before = mine;
+    burst(button);
+    mine = option;
+    store.set('demo-day-vote', option);
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    if (before) track('demo_vote_changed', { from: Number(before), option: Number(option) });
+    else track('demo_vote', { option: Number(option), label: button.querySelector('.label').firstChild.textContent.trim() });
+    say('Saving your vote…');
+    try {
+      const r = await fetch('/api/vote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voter, option: Number(option) }),
+      });
+      const data = await r.json();
+      if (!r.ok) { undo(before); say(data.error || 'That didn’t save. Try again.'); return; }
+      render(data);
+      say(before ? 'Changed to <b>#' + option + '</b>. Tap another to change again.'
+                 : 'You voted <b>#' + option + '</b>. Watch the stream: the winner gets fixed live.');
+    } catch (e) {
+      undo(before);
+      say('No connection. Tap again when you’re back online.');
+    }
+  }
+
+  // The server didn't take the vote: show the last one it did take.
+  function undo(before) {
+    mine = before;
+    store.set('demo-day-vote', before || '');
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.option === before)));
+  }
+
+  buttons.forEach(b => b.addEventListener('click', () => vote(b)));
+
+  document.getElementById('copy').addEventListener('click', async e => {
+    try {
+      await navigator.clipboard.writeText('curl -fsSL https://arakun.dev/install | sh');
+      e.target.textContent = 'Copied';
+      track('install_command_copied', { source: 'demo_day_vote' });
+    } catch (err) { e.target.textContent = 'Select it'; }
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+  });
+
+  if (mine) say('You voted <b>#' + mine + '</b>. Tap another to change it.');
+  poll();
+  // Poll every 2 seconds while the page is on screen.
+  setInterval(() => { if (!document.hidden) poll(); }, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+})();
 </script>
 </body>
 </html>

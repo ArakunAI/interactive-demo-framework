@@ -14,6 +14,8 @@ Arakun goes first. About 5 minutes.
 - [ ] Save `POSTHOG_PERSONAL_API_KEY` in Arakun's secret card once, before the call, so the
       results check works in demo 4. Or let the card come up live in demo 4.
 - [ ] `git checkout -- site` so every demo starts from the clean page.
+- [ ] Clear the test votes: `npx wrangler d1 execute arakun-demo-day --remote --command "DELETE FROM votes"`.
+- [ ] Open slide 14 and check the dot is amber. Grey means the slides can't reach the vote API.
 
 ## Order
 
@@ -22,12 +24,13 @@ Arakun goes first. About 5 minutes.
 | 01–13 | The story. Karlo's month, in numbers. |
 | 14 | Vote. Give it 30 seconds. |
 | — | Switch to Arakun. Show the demo that won (below). About 90 seconds. |
-| 15 | Press 1–4 for the winner. |
+| 15 | The winner and the percentages fill in by themselves. Press 1–4 to override, 0 for live. |
 | 16 | 11 installs. Ask the feedback question. |
 | 17 | arakun.dev, the stars. Thank Brittany. |
 
-Check the result in Arakun's PostHog tab (Events, filter `demo_vote`), or ask an agent:
-"Show me the vote counts" (it runs `scripts/results.sh`).
+Slide 14 shows the votes coming in live. Switch to the demo that leads when you're ready.
+The same votes also go to PostHog as `demo_vote`: show them in Arakun's PostHog tab
+(Events, filter `demo_vote`), or ask an agent "Show me the vote counts" (demo 4).
 
 ## The four demos
 

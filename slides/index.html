@@ -102,8 +102,25 @@
   body.collapsed #handle { transform: translate(-50%, 0); }
   body.collapsed.idle #handle { transform: translate(-50%, 70%); opacity: .4; }
 
-  /* Winner picker on slide 15. */
-  .pick { color: var(--faint); font-size: 14px; }
+  /* Live counts on slides 14 and 15, from the vote page's API. */
+  .opt { position: relative; grid-template-columns: 56px 1fr auto; }
+  .opt > * { position: relative; z-index: 1; }
+  .opt .fill { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 8px; background: #1a1a1a;
+               transition: width .9s var(--ease), background .4s; }
+  .opt.lead .fill { background: rgba(255, 181, 71, .14); }
+  .opt.lead .num { border-color: var(--amber); color: var(--amber); }
+  .opt .n { font: 400 28px "Geist Mono", monospace; color: var(--muted); padding-right: 16px; min-width: 2.5em; text-align: right; }
+  .opt.lead .n { color: var(--amber); }
+  .tally { margin-top: 18px; font: 500 16px "Geist Mono", monospace; letter-spacing: .04em; color: var(--muted); }
+  .tally b { color: var(--text); font-weight: 500; }
+  .res { display: grid; grid-template-columns: 40px 1fr 72px; gap: 16px; align-items: center; margin-top: 10px; }
+  .res .k { font: 500 22px "Geist Mono", monospace; color: var(--faint); }
+  .res .track { height: 14px; border-radius: 7px; background: #1a1a1a; overflow: hidden; }
+  .res .track i { display: block; height: 100%; width: 0; background: var(--faint); border-radius: 7px; transition: width 1s var(--ease); }
+  .res.win .track i { background: var(--amber); }
+  .res.win .k, .res.win .p { color: var(--amber); }
+  .res .p { font: 400 22px "Geist Mono", monospace; color: var(--muted); text-align: right; }
+  .live-off .dot { background: var(--faint); animation: none; }
 
   /* Presenter view (opened with P in a second window). */
   body.presenter { overflow: auto; }
@@ -291,25 +308,26 @@ Pause here. Let it land.">
   </section>
 
   <!-- 14 -->
-  <section class="slide" data-name="Vote" data-notes="Your turn. Open arakun.dev/vote, or scan the code. Dani posts the link in the chat.
+  <section class="slide" data-name="Vote" data-live data-notes="Your turn. Open arakun-demo.rikvisser.dev, or scan the code. Dani posts the link in the chat.
+The bars and the count move live as people vote.
 Which one hurts most? The winner is what I show live.
 Give it 30 seconds. If the page is down: use a Discord poll in the chat.">
     <div class="pad">
-      <div style="display:grid;grid-template-columns:1fr 260px;gap:56px;align-items:center">
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:center">
         <div>
           <div class="eyebrow a"><span class="dot"></span>Your turn · vote now</div>
           <h2 class="title a" style="margin-top:14px;font-size:56px">Which one hurts most<br>with your agents today?</h2>
           <div style="margin-top:28px">
-            <div class="opt a"><div class="num">1</div><div class="t">I can’t tell which agent needs me.</div></div>
-            <div class="opt a"><div class="num">2</div><div class="t">My agents step on each other.</div></div>
-            <div class="opt a"><div class="num">3</div><div class="t">I have to sit and watch.</div></div>
-            <div class="opt a"><div class="num">4</div><div class="t">I paste secrets into chat.</div></div>
+            <div class="opt a" data-opt="1"><span class="fill"></span><div class="num">1</div><div class="t">I can’t tell which agent needs me.</div><div class="n">0</div></div>
+            <div class="opt a" data-opt="2"><span class="fill"></span><div class="num">2</div><div class="t">My agents step on each other.</div><div class="n">0</div></div>
+            <div class="opt a" data-opt="3"><span class="fill"></span><div class="num">3</div><div class="t">I have to sit and watch.</div><div class="n">0</div></div>
+            <div class="opt a" data-opt="4"><span class="fill"></span><div class="num">4</div><div class="t">I paste secrets into chat.</div><div class="n">0</div></div>
           </div>
         </div>
         <div class="a" style="text-align:center">
-          <img class="qr" src="https://doop.arakun.dev/a/2g5SSFm0Sq.svg" alt="QR code for arakun.dev/vote" style="width:240px;height:240px;padding:14px">
-          <div class="mono" style="margin-top:18px;font-size:30px">arakun.dev<span class="amber">/vote</span></div>
-          <div class="sub" style="margin-top:8px;font-size:20px">The winner is what we show you live.</div>
+          <img class="qr" src="../site/qr.svg" alt="QR code for arakun-demo.rikvisser.dev" style="width:240px;height:240px;padding:10px">
+          <div class="mono" style="margin-top:18px;font-size:24px;line-height:1.25">arakun-demo<span class="amber">.</span><br>rikvisser.dev</div>
+          <div class="tally live-dot"><span class="dot"></span><b class="total">0</b> <span class="votes-word">votes</span> so far</div>
         </div>
       </div>
     </div>
@@ -317,16 +335,22 @@ Give it 30 seconds. If the page is down: use a Discord poll in the chat.">
   </section>
 
   <!-- 15 -->
-  <section class="slide" data-name="You picked #N" data-winner data-notes="Press 1, 2, 3 or 4 on this slide to set the winner. Then switch to the app and show it live.
+  <section class="slide" data-name="You picked #N" data-winner data-live data-notes="The winner fills in by itself from the live votes.
+To pick it yourself, press 1, 2, 3 or 4. Press 0 to go back to the live result.
 1 · the island and inbox show which session waits for you.
 2 · three panes side by side, each session in its own worktree.
 3 · approve a permission from the phone, and walk away from the desk.
 4 · the agent asks for the secret through Arakun; it never lands in the chat.">
     <div class="pad">
-      <div class="eyebrow a">You voted · live result from arakun.dev/vote</div>
-      <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em;line-height:1">You picked <span class="amber" id="winner">#N.</span></div>
-      <div class="title a" id="winner-line" style="margin-top:28px;font-size:44px">That’s what you just saw.</div>
-      <p class="sub a" style="margin-top:16px;font-size:28px">The other three are on your phone. Tap them.</p>
+      <div class="eyebrow a live-dot"><span class="dot"></span>You voted · live from arakun-demo.rikvisser.dev · <span class="total">0</span> <span class="votes-word">votes</span></div>
+      <div class="title a" style="margin-top:16px;font-size:112px;letter-spacing:-.05em;line-height:1">You picked <span class="amber" id="winner">…</span></div>
+      <div class="title a" id="winner-line" style="margin-top:20px;font-size:40px">That’s what you just saw.</div>
+      <div class="a" style="margin-top:36px;max-width:820px">
+        <div class="res" data-res="1"><span class="k">#1</span><span class="track"><i></i></span><span class="p">0%</span></div>
+        <div class="res" data-res="2"><span class="k">#2</span><span class="track"><i></i></span><span class="p">0%</span></div>
+        <div class="res" data-res="3"><span class="k">#3</span><span class="track"><i></i></span><span class="p">0%</span></div>
+        <div class="res" data-res="4"><span class="k">#4</span><span class="track"><i></i></span><span class="p">0%</span></div>
+      </div>
     </div>
     <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
   </section>
@@ -385,9 +409,11 @@ Thank Brittany and hand back.">
     <button id="p-prev">← Previous</button>
     <button id="p-nextb">Next →</button>
     <button id="p-reset">Restart clock</button>
+    <div class="eyebrow">Live votes</div>
+    <div id="p-live" style="color:var(--muted);font:400 15px 'Geist Mono',monospace;line-height:1.5">Waiting for the vote page…</div>
     <div class="eyebrow">Winner (slide 15)</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-      <button data-w="1">1</button><button data-w="2">2</button><button data-w="3">3</button><button data-w="4">4</button>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+      <button data-w="0">Live</button><button data-w="1">1</button><button data-w="2">2</button><button data-w="3">3</button><button data-w="4">4</button>
     </div>
   </div>
 </div>
@@ -399,7 +425,6 @@ Thank Brittany and hand back.">
   const isPresenter = new URLSearchParams(location.search).has('presenter');
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('arakun-deck') : null;
   let idx = 0;
-  let winner = null;
 
   // Number the animated items so they come in one after the other.
   slides.forEach(s => s.querySelectorAll('.a').forEach((el, i) => el.style.setProperty('--i', i)));
@@ -427,12 +452,63 @@ Thank Brittany and hand back.">
     3: 'You can walk away. Your phone has it.',
     4: 'Secrets never touch the chat.'
   };
+
+  // Live votes from the vote page's API. Polled every 2 seconds on slides 14 and 15.
+  const API = 'https://arakun-demo.rikvisser.dev/api/results';
+  let live = null;      // the last result from the API
+  let override = null;  // a winner picked by hand with 1–4; 0 goes back to live
+
+  function showWinner() {
+    const el = document.getElementById('winner'), line = document.getElementById('winner-line');
+    const picks = override ? [override] : (live && live.leaders) || [];
+    if (!picks.length) { el.textContent = '…'; line.textContent = 'Waiting for votes.'; return; }
+    el.textContent = picks.map(n => '#' + n).join(' and ') + '.';
+    line.textContent = picks.length === 1 ? lines[picks[0]] + ' That’s what you just saw.' : 'A tie. You saw both.';
+  }
+
   function setWinner(n, broadcast = true) {
-    winner = n;
-    document.getElementById('winner').textContent = '#' + n + '.';
-    document.getElementById('winner-line').textContent = lines[n] + ' That’s what you just saw.';
+    override = n || null;
+    if (live) renderLive(live); else showWinner();
     if (broadcast && channel) channel.postMessage({ winner: n });
   }
+
+  function renderLive(data) {
+    live = data;
+    document.querySelectorAll('.live-dot').forEach(e => e.classList.remove('live-off'));
+    document.querySelectorAll('.total').forEach(e => { e.textContent = fmt(data.total); });
+    document.querySelectorAll('.votes-word').forEach(e => { e.textContent = data.total === 1 ? 'vote' : 'votes'; });
+    const max = Math.max(1, ...Object.values(data.counts));
+    document.querySelectorAll('[data-opt]').forEach(row => {
+      const n = data.counts[row.dataset.opt] || 0;
+      row.querySelector('.n').textContent = fmt(n);
+      row.querySelector('.fill').style.width = (n / max * 100) + '%';
+      row.classList.toggle('lead', data.leaders.includes(+row.dataset.opt));
+    });
+    const win = override ? [override] : data.leaders;
+    document.querySelectorAll('[data-res]').forEach(row => {
+      const n = data.counts[row.dataset.res] || 0;
+      const pct = data.total ? Math.round(n / data.total * 100) : 0;
+      row.querySelector('i').style.width = pct + '%';
+      row.querySelector('.p').textContent = pct + '%';
+      row.classList.toggle('win', win.includes(+row.dataset.res));
+    });
+    showWinner();
+    if (isPresenter) {
+      document.getElementById('p-live').textContent = data.total + (data.total === 1 ? ' vote · ' : ' votes · ') +
+        [1, 2, 3, 4].map(k => '#' + k + ' ' + data.counts[k]).join(' · ') + (override ? ' · winner set by hand: #' + override : '');
+    }
+  }
+
+  async function poll() {
+    try {
+      const r = await fetch(API, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      renderLive(await r.json());
+    } catch (e) {
+      document.querySelectorAll('.live-dot').forEach(x => x.classList.add('live-off'));
+    }
+  }
+  setInterval(() => { if (isPresenter || 'live' in slides[idx].dataset) poll(); }, 2000);
 
   function go(n, broadcast = true) {
     n = Math.max(0, Math.min(total - 1, n));
@@ -442,6 +518,7 @@ Thank Brittany and hand back.">
     void slides[idx].offsetWidth;
     slides[idx].classList.add('on');
     countUp(slides[idx]);
+    if ('live' in slides[idx].dataset) poll();
     document.getElementById('count').textContent = (idx + 1) + ' / ' + total;
     document.querySelector('#progress i').style.width = ((idx + 1) / total * 100) + '%';
     history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1));
@@ -499,7 +576,7 @@ Thank Brittany and hand back.">
     else if (k === 'f' || k === 'F') fullscreen();
     else if (k === 'h' || k === 'H') setCollapsed(!document.body.classList.contains('collapsed'));
     else if (k === 'p' || k === 'P') document.getElementById('present').click();
-    else if ('1234'.includes(k) && k.length === 1 && 'winner' in slides[idx].dataset) setWinner(+k);
+    else if ('01234'.includes(k) && k.length === 1 && 'winner' in slides[idx].dataset) setWinner(+k);
   });
 
   // Presenter view: notes, next slide, a clock. Both windows follow each other.
