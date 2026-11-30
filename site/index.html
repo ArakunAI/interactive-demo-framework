@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vote · Arakun at PostHog Demo Day</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root { --black: #0b0b0b; --text: #f2f2f2; --muted: #a3a3a3; --faint: #737373; --line: #2b2b2b; --amber: #ffb547; --ink: #151515; }
+  * { margin: 0; box-sizing: border-box; }
+  body { min-height: 100vh; background: var(--black); color: var(--text); font-family: "Geist", system-ui, sans-serif;
+         -webkit-font-smoothing: antialiased; display: flex; justify-content: center; padding: 48px 20px; }
+  main { width: 100%; max-width: 560px; }
+  .eyebrow { font: 500 13px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  h1 { margin-top: 12px; font-size: 36px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  .opts { margin-top: 28px; display: grid; gap: 10px; }
+  button.opt { appearance: none; width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center;
+         padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: #151515; color: var(--text);
+         font: 600 19px "Geist", sans-serif; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+  button.opt:hover { border-color: var(--faint); }
+  button.opt:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.opt[aria-pressed="true"] { border-color: var(--amber); }
+  button.opt:disabled { cursor: default; }
+  .num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center; font-size: 17px; }
+  button.opt[aria-pressed="true"] .num { border-color: var(--amber); background: var(--amber); color: var(--ink); }
+  #done { margin-top: 24px; font-size: 18px; color: var(--muted); min-height: 1.4em; }
+  footer { margin-top: 48px; font: 400 13px "Geist Mono", monospace; color: var(--faint); }
+  footer code { color: var(--text); }
+  footer .url { color: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Arakun · PostHog Community Demo Day</div>
+  <h1>Which one hurts most with your agents today?</h1>
+
+  <div class="opts" role="group" aria-label="Vote options">
+    <button class="opt" data-option="1" aria-pressed="false"><span class="num">1</span><span>I can’t tell which agent needs me.</span></button>
+    <button class="opt" data-option="2" aria-pressed="false"><span class="num">2</span><span>My agents step on each other.</span></button>
+    <button class="opt" data-option="3" aria-pressed="false"><span class="num">3</span><span>I have to sit and watch.</span></button>
+    <button class="opt" data-option="4" aria-pressed="false"><span class="num">4</span><span>I paste secrets into chat.</span></button>
+  </div>
+
+  <p id="done" aria-live="polite"></p>
+
+  <footer>
+    Try it: <code>curl -fsSL <span class="url">https://arakun.dev/install</span> | sh</code>
+  </footer>
+</main>
+
+<script src="https://unpkg.com/posthog-js/dist/array.full.js"></script>
+<script>
+  // Arakun's PostHog project. This is the public browser key, safe to ship in a page.
+  posthog.init('phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ', {
+    api_host: 'https://us.i.posthog.com',
+    person_profiles: 'identified_only',
+  });
+
+  const buttons = [...document.querySelectorAll('button.opt')];
+  const done = document.getElementById('done');
+
+  function showVoted(option) {
+    buttons.forEach(b => {
+      b.disabled = true;
+      b.setAttribute('aria-pressed', String(b.dataset.option === option));
+    });
+    done.textContent = 'Thanks. You voted #' + option + '. Watch the stream for the result.';
+  }
+
+  // One vote per browser, so a reload doesn't count twice.
+  const previous = localStorage.getItem('demo-day-vote');
+  if (previous) showVoted(previous);
+
+  buttons.forEach(b => b.addEventListener('click', () => {
+    const option = b.dataset.option;
+    posthog.capture('demo_vote', { option: Number(option), label: b.textContent.trim().slice(1).trim() });
+    localStorage.setItem('demo-day-vote', option);
+    showVoted(option);
+  }));
+</script>
+</body>
+</html>

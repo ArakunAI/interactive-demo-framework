@@ -1,0 +1,7 @@
+{
+  // Static assets only: the vote page in site/.
+  // It deploys to workers.dev. To serve it at arakun.dev/vote, add a route here.
+  "name": "arakun-demo-day",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" }
+}

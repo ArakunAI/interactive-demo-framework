@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arakun · PostHog Community Demo Day · Nov 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --black: #0b0b0b;
+    --text: #f2f2f2;
+    --muted: #a3a3a3;
+    --faint: #737373;
+    --line: #2b2b2b;
+    --amber: #ffb547;
+    --ink: #151515;
+    --bar-h: 56px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: var(--black); color: var(--text); overflow: hidden; }
+  body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+
+  /* The 1280×720 stage, scaled to fit the window. */
+  #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  #stage { position: relative; width: 1280px; height: 720px; transform-origin: center; flex: none; }
+
+  .slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0;
+           transition: opacity .45s var(--ease), visibility 0s linear .45s; }
+  .slide.on { visibility: visible; opacity: 1; transition: opacity .45s var(--ease), visibility 0s; }
+  .pad { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; justify-content: center; }
+
+  /* Every .a element rises in, one after the other. */
+  .a { opacity: 0; transform: translateY(18px); filter: blur(4px);
+       transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease);
+       transition-delay: calc(var(--i, 0) * 110ms + 120ms); }
+  .slide.on .a { opacity: 1; transform: none; filter: none; }
+  .slide:not(.on) .a { transition-delay: 0s; transition-duration: .2s; }
+
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 36px; display: flex; justify-content: space-between;
+          font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .amber { color: var(--amber); }
+  .giant { font-weight: 600; letter-spacing: -.05em; line-height: .9; }
+  .title { font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+  .sub { color: var(--muted); }
+
+  /* The amber underline that draws itself under key words. */
+  .mark { position: relative; display: inline-block; }
+  .mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.06em; height: .07em; background: var(--amber);
+                 transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease) .9s; }
+  .slide.on .mark::after { transform: scaleX(1); }
+
+  /* Grids of figures (slides 08 and 12). */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; margin-top: 32px; }
+  .cell { border-top: 1px solid var(--line); padding: 14px 0 22px; }
+  .cell b { display: block; font-family: "Geist Mono", monospace; font-weight: 400; font-size: 44px; line-height: 1.05; }
+  .cell span { display: block; margin-top: 4px; font-size: 21px; color: var(--muted); line-height: 1.3; }
+
+  /* Vote list (slide 14). */
+  .opt { display: grid; grid-template-columns: 56px 1fr; gap: 20px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+  .num { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+  .opt .t { font-size: 32px; font-weight: 600; letter-spacing: -.01em; }
+  .qr { background: #fff; border-radius: 12px; }
+
+  /* A live dot that breathes. */
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); margin-right: 10px; vertical-align: middle;
+         animation: breathe 2s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; } }
+
+  /* Raccoon on the cover: one raccoon, unchanged, with a slow blink of the stage around it. */
+  .raccoon { position: absolute; right: 72px; top: 64px; width: 72px; }
+
+  /* Ken Burns on the Doop wall. */
+  .wall { position: absolute; top: 0; left: 150px; width: 1280px; height: 720px; object-fit: cover; transform: scale(1.08); transition: transform 9s linear; }
+  .slide.on .wall { transform: scale(1); }
+  .wall-fade { position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--black) 0%, var(--black) 38%, rgba(11,11,11,.5) 45%, rgba(11,11,11,0) 52%),
+                linear-gradient(0deg, var(--black) 0%, rgba(11,11,11,0) 18%); }
+
+  /* Control bar. Collapses down under the window edge and leaves a small handle. */
+  #bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); height: var(--bar-h);
+         display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 14px;
+         background: rgba(21,21,21,.92); border: 1px solid var(--line); backdrop-filter: blur(8px);
+         transition: transform .4s var(--ease), opacity .3s; z-index: 10; }
+  body.collapsed #bar { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
+  #bar button, #handle { appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+         height: 40px; min-width: 40px; padding: 0 10px; border-radius: 8px; font: 500 14px "Geist", sans-serif;
+         display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s, color .15s; }
+  #bar button:hover, #handle:hover { background: #222; color: var(--text); }
+  #bar button:focus-visible, #handle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  #bar svg, #handle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  #count { font: 400 13px "Geist Mono", monospace; color: var(--muted); min-width: 64px; text-align: center; letter-spacing: .04em; }
+  #progress { width: 160px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 0 8px; }
+  #progress i { display: block; height: 100%; background: var(--amber); width: 0; transition: width .45s var(--ease); }
+  .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+  #handle { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 100%); height: 22px; min-width: 56px; padding: 0;
+            border-radius: 8px 8px 0 0; background: rgba(21,21,21,.85); border: 1px solid var(--line); border-bottom: 0;
+            transition: transform .4s var(--ease); z-index: 10; }
+  body.collapsed #handle { transform: translate(-50%, 0); }
+  body.collapsed.idle #handle { transform: translate(-50%, 70%); opacity: .4; }
+
+  /* Winner picker on slide 15. */
+  .pick { color: var(--faint); font-size: 14px; }
+
+  /* Presenter view (opened with P in a second window). */
+  body.presenter { overflow: auto; }
+  #presenter { display: none; }
+  body.presenter #viewport, body.presenter #bar, body.presenter #handle { display: none; }
+  body.presenter #presenter { display: grid; grid-template-columns: 1fr 360px; gap: 32px; padding: 32px; min-height: 100%; }
+  #p-notes { font-size: 26px; line-height: 1.45; white-space: pre-line; }
+  #p-notes em { color: var(--amber); font-style: normal; }
+  #p-side { display: flex; flex-direction: column; gap: 20px; }
+  #p-clock { font: 500 56px "Geist Mono", monospace; }
+  #p-next { color: var(--muted); font-size: 18px; }
+  #p-side button { font: 500 16px "Geist", sans-serif; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #151515; color: var(--text); cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a, .mark::after, .wall, .slide { transition: none !important; }
+    .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport"><div id="stage">
+
+  <!-- 01 -->
+  <section class="slide" data-name="We" data-notes="Open in Brittany's format. Don't introduce yourself: the host did.
+<em>“We're building Arakun for people who hand their workday to coding agents. Because watching them became the job.”</em>
+Karlo is out sick today, so you'll get me. Dani is in the chat.">
+    <img class="raccoon a" src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="Arakun raccoon">
+    <div class="pad">
+      <div class="eyebrow a">Karlo · Rik · Dani</div>
+      <h1 class="title a" style="margin-top:20px;font-size:88px">We’re building Arakun for people who hand their workday to coding agents.</h1>
+      <p class="sub a" style="margin-top:28px;font-size:32px">Because watching them became the job.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 02 -->
+  <section class="slide" data-name="One of us, one month" data-notes="This is Karlo's month. He's home sick, so I'm telling it for him.
+Every session he ran from Oct 27 to Nov 27.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 1 · The month</div>
+      <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em;line-height:.95">One of us.</div>
+      <div class="title a amber" style="font-size:128px;letter-spacing:-.05em;line-height:.95">One month.</div>
+      <p class="sub a" style="margin-top:36px;font-size:32px">Every session Karlo ran, Oct 27 to Nov 27.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 03 -->
+  <section class="slide" data-name="185 sessions" data-notes="185 agent sessions in one month.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 1 · The month</div>
+      <div class="giant a" style="margin-top:16px;font-size:240px" data-count="185">185</div>
+      <div class="title a" style="margin-top:28px;font-size:48px">agent sessions.</div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 04 -->
+  <section class="slide" data-name="25 projects" data-notes="Across 25 projects: clients, side projects, and Arakun itself.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 1 · The month</div>
+      <div class="giant a" style="margin-top:16px;font-size:240px" data-count="25">25</div>
+      <div class="title a" style="margin-top:28px;font-size:48px">projects.</div>
+      <p class="sub a" style="margin-top:12px;font-size:26px">Clients, side projects, Arakun itself.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 05 -->
+  <section class="slide" data-name="15 in a day" data-notes="On his busiest day: 15 sessions.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 1 · The month</div>
+      <div class="giant a" style="margin-top:16px;font-size:240px" data-count="15">15</div>
+      <div class="title a" style="margin-top:28px;font-size:48px">sessions in one day.</div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 06 -->
+  <section class="slide" data-name="How's it going" data-notes="And this is the problem. He typed “how's it going?” to an agent 148 times.
+Pause here. Let it land.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 2 · The problem</div>
+      <div class="giant a amber" style="margin-top:16px;font-size:240px"><span data-count="148">148</span>×</div>
+      <div class="title a" style="margin-top:28px;font-size:64px">“How’s it going?”</div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 07 -->
+  <section class="slide" data-name="Not just code" data-notes="And the agents weren't only writing code.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 3 · What they did</div>
+      <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em">Not just <span class="amber mark">code.</span></div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 08 -->
+  <section class="slide" data-name="Browser, itemized" data-notes="54 sessions used the browser that sits next to the chat. Nearly 4,000 actions.
+629 screenshots: the agent checking its own work.">
+    <div class="pad" style="justify-content:flex-start">
+      <div class="eyebrow a">Chapter 3 · What they did · 54 sessions</div>
+      <h2 class="title a" style="margin-top:14px;font-size:64px"><span class="amber" data-count="3968">3,968</span> actions in the browser<br>next to the chat.</h2>
+      <div class="grid3">
+        <div class="cell a"><b data-count="1596">1,596</b><span>scripts run in the page</span></div>
+        <div class="cell a"><b data-count="629">629</b><span>screenshots to check its work</span></div>
+        <div class="cell a"><b data-count="434">434</b><span>page reads</span></div>
+        <div class="cell a"><b data-count="377">377</b><span>pages opened</span></div>
+        <div class="cell a"><b data-count="285">285</b><span>clicks</span></div>
+        <div class="cell a"><b data-count="247">247</b><span>reloads</span></div>
+        <div class="cell a"><b data-count="233">233</b><span>console reads</span></div>
+        <div class="cell a"><b data-count="105">105</b><span>fields typed</span></div>
+        <div class="cell a"><b data-count="62">62</b><span>keys pressed</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 09 -->
+  <section class="slide" data-name="4 min 55 s" data-notes="Nov 13: from a tweet to a finished application in under five minutes of agent work.
+13 turns. The rest of the time was us answering its questions.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 3 · What they did · Nov 13</div>
+      <div class="giant a amber" style="margin-top:16px;font-size:200px">4 min 55 s</div>
+      <div class="title a" style="margin-top:28px;font-size:48px">of agent work, from a tweet to an application.</div>
+      <p class="sub a" style="margin-top:12px;font-size:26px">13 turns. The rest of the time was us answering its questions.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-name="Memory" data-notes="153 sessions picked up what earlier sessions learned. Nothing to explain twice.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 3 · What they did</div>
+      <div class="giant a" style="margin-top:16px;font-size:240px" data-count="153">153</div>
+      <div class="title a" style="margin-top:28px;font-size:48px">sessions that remembered.</div>
+      <p class="sub a" style="margin-top:12px;font-size:26px">What we learned stays for the next one.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-name="1,427 designs in Doop" data-notes="Design too. 1,427 designs in Doop, our design canvas, across 23 canvases. These slides started there.">
+    <img class="wall" src="https://doop.arakun.dev/a/86BaTty31I.jpg" alt="A wall of designs made in Doop: raccoon cards, a real estate explorer, The Arakun Times, an arakun.dev proposal and the Arakun phone app">
+    <div class="wall-fade"></div>
+    <div class="pad">
+      <div class="eyebrow a">Chapter 3 · What they did</div>
+      <div class="giant a" style="margin-top:12px;font-size:200px" data-count="1427">1,427</div>
+      <div class="title a" style="margin-top:24px;font-size:48px">designs in Doop.</div>
+      <p class="sub a" style="margin-top:12px;font-size:26px">23 canvases. A few favorites.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span></span></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-name="Cloudflare, itemized" data-notes="And ops. Our whole Cloudflare account, run from Arakun: 158 Worker deploys, 10 new databases.">
+    <div class="pad" style="justify-content:flex-start">
+      <div class="eyebrow a">Chapter 3 · What they did · 55 sessions</div>
+      <h2 class="title a" style="margin-top:14px;font-size:64px">Our Cloudflare,<br>run from <span class="amber">Arakun.</span></h2>
+      <div class="grid3">
+        <div class="cell a"><b data-count="158">158</b><span>Worker deploys</span></div>
+        <div class="cell a"><b data-count="186">186</b><span>D1 database operations, 10 new databases</span></div>
+        <div class="cell a"><b data-count="96">96</b><span>R2 bucket and object operations</span></div>
+        <div class="cell a"><b data-count="78">78</b><span>Workers AI calls</span></div>
+        <div class="cell a"><b data-count="66">66</b><span>container operations: list, SSH, delete</span></div>
+        <div class="cell a"><b data-count="43">43</b><span>email routing and sending calls</span></div>
+        <div class="cell a"><b data-count="40">40</b><span>live log tails</span></div>
+        <div class="cell a"><b data-count="32">32</b><span>Worker secret operations</span></div>
+        <div class="cell a"><b data-count="16">16</b><span>DNS records</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-name="So we stopped asking" data-notes="So we stopped asking “how's it going?”. Arakun tells us.">
+    <div class="pad">
+      <div class="eyebrow a">Chapter 4 · What we built</div>
+      <div class="title a" style="margin-top:16px;font-size:112px;letter-spacing:-.05em">So we <span class="amber">stopped asking.</span></div>
+      <p class="sub a" style="margin-top:28px;font-size:32px">Arakun tells us.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" data-name="Vote" data-notes="Your turn. Open arakun.dev/vote, or scan the code. Dani posts the link in the chat.
+Which one hurts most? The winner is what I show live.
+Give it 30 seconds. If the page is down: use a Discord poll in the chat.">
+    <div class="pad">
+      <div style="display:grid;grid-template-columns:1fr 260px;gap:56px;align-items:center">
+        <div>
+          <div class="eyebrow a"><span class="dot"></span>Your turn · vote now</div>
+          <h2 class="title a" style="margin-top:14px;font-size:56px">Which one hurts most<br>with your agents today?</h2>
+          <div style="margin-top:28px">
+            <div class="opt a"><div class="num">1</div><div class="t">I can’t tell which agent needs me.</div></div>
+            <div class="opt a"><div class="num">2</div><div class="t">My agents step on each other.</div></div>
+            <div class="opt a"><div class="num">3</div><div class="t">I have to sit and watch.</div></div>
+            <div class="opt a"><div class="num">4</div><div class="t">I paste secrets into chat.</div></div>
+          </div>
+        </div>
+        <div class="a" style="text-align:center">
+          <img class="qr" src="https://doop.arakun.dev/a/2g5SSFm0Sq.svg" alt="QR code for arakun.dev/vote" style="width:240px;height:240px;padding:14px">
+          <div class="mono" style="margin-top:18px;font-size:30px">arakun.dev<span class="amber">/vote</span></div>
+          <div class="sub" style="margin-top:8px;font-size:20px">The winner is what we show you live.</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" data-name="You picked #N" data-winner data-notes="Press 1, 2, 3 or 4 on this slide to set the winner. Then switch to the app and show it live.
+1 · the island and inbox show which session waits for you.
+2 · three panes side by side, each session in its own worktree.
+3 · approve a permission from the phone, and walk away from the desk.
+4 · the agent asks for the secret through Arakun; it never lands in the chat.">
+    <div class="pad">
+      <div class="eyebrow a">You voted · live result from arakun.dev/vote</div>
+      <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em;line-height:1">You picked <span class="amber" id="winner">#N.</span></div>
+      <div class="title a" id="winner-line" style="margin-top:28px;font-size:44px">That’s what you just saw.</div>
+      <p class="sub a" style="margin-top:16px;font-size:28px">The other three are on your phone. Tap them.</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 16 · new -->
+  <section class="slide" data-name="11 installs" data-notes="Real numbers, as Brittany asked.
+11 installs. 3 of us use it every day. We want the next 10.
+Then ask, word for word:
+<em>“Which agent would you run in here first, and what would stop you?”</em>
+Answer in the chat. Dani and I read every one.">
+    <div class="pad">
+      <div class="eyebrow a">Where we are · 16 days public</div>
+      <div class="giant a" style="margin-top:16px;font-size:240px"><span data-count="11">11</span> <span style="font-size:.4em;letter-spacing:-.03em">installs.</span></div>
+      <div class="title a" style="margin-top:28px;font-size:44px">3 of us use it every day. <span class="amber">Help us find the next 10.</span></div>
+      <p class="sub a" style="margin-top:20px;font-size:28px">Which agent would you run in here first, and what would stop you?</p>
+    </div>
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide" data-name="One link" data-notes="One link. It's in the chat.
+curl -fsSL https://arakun.dev/install | sh
+We have 5 GitHub stars. We'll post the count when this call ends.
+Thank Brittany and hand back.">
+    <div class="pad">
+      <div class="eyebrow a">One link · it’s in the chat</div>
+      <div class="a" style="margin-top:16px;font-size:180px;font-weight:600;letter-spacing:-.05em;line-height:.95">arakun<span class="amber">.dev</span></div>
+      <p class="sub a" style="margin-top:36px;font-size:36px;line-height:1.3">We have <b style="color:var(--text)" data-count="5">5</b> GitHub stars.<br>We post the count when this call ends.</p>
+    </div>
+    <img class="qr a" src="https://doop.arakun.dev/a/Erq-CrjAv-.svg" alt="QR code for arakun.dev" style="position:absolute;right:72px;bottom:96px;width:180px;height:180px;padding:12px">
+    <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
+  </section>
+
+</div></div>
+
+<nav id="bar" aria-label="Slide controls">
+  <button id="prev" aria-label="Previous slide" title="Previous (←)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <span id="count" aria-live="polite">1 / 17</span>
+  <button id="next" aria-label="Next slide" title="Next (→ or Space)"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <span class="sep"></span>
+  <button id="present" aria-label="Open presenter view" title="Presenter view with notes (P)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Notes</button>
+  <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="collapse" aria-label="Hide controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+</nav>
+<button id="handle" aria-label="Show controls" title="Show controls (H)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+
+<div id="presenter">
+  <div>
+    <div class="eyebrow" id="p-title"></div>
+    <div id="p-notes" style="margin-top:20px"></div>
+  </div>
+  <div id="p-side">
+    <div id="p-clock">0:00</div>
+    <div id="p-next"></div>
+    <button id="p-prev">← Previous</button>
+    <button id="p-nextb">Next →</button>
+    <button id="p-reset">Restart clock</button>
+    <div class="eyebrow">Winner (slide 15)</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      <button data-w="1">1</button><button data-w="2">2</button><button data-w="3">3</button><button data-w="4">4</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const total = slides.length;
+  const isPresenter = new URLSearchParams(location.search).has('presenter');
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('arakun-deck') : null;
+  let idx = 0;
+  let winner = null;
+
+  // Number the animated items so they come in one after the other.
+  slides.forEach(s => s.querySelectorAll('.a').forEach((el, i) => el.style.setProperty('--i', i)));
+
+  // Count-up for numbers: 0 to the value, with thousands separators.
+  const fmt = n => n.toLocaleString('en-US');
+  function countUp(slide) {
+    slide.querySelectorAll('[data-count]').forEach(el => {
+      const end = +el.dataset.count, dur = end > 50 ? 1200 : 700, t0 = performance.now() + 250;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(end); return; }
+      el.textContent = '0';
+      const step = now => {
+        const p = Math.min(1, Math.max(0, (now - t0) / dur));
+        el.textContent = fmt(Math.round(end * (1 - Math.pow(1 - p, 3))));
+        if (p < 1 && slide.classList.contains('on')) requestAnimationFrame(step);
+        else el.textContent = fmt(end);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  const lines = {
+    1: 'Arakun shows which agent needs you.',
+    2: 'Each agent works in its own copy.',
+    3: 'You can walk away. Your phone has it.',
+    4: 'Secrets never touch the chat.'
+  };
+  function setWinner(n, broadcast = true) {
+    winner = n;
+    document.getElementById('winner').textContent = '#' + n + '.';
+    document.getElementById('winner-line').textContent = lines[n] + ' That’s what you just saw.';
+    if (broadcast && channel) channel.postMessage({ winner: n });
+  }
+
+  function go(n, broadcast = true) {
+    n = Math.max(0, Math.min(total - 1, n));
+    slides[idx].classList.remove('on');
+    idx = n;
+    // Restart the entrance animation even when the slide is the same.
+    void slides[idx].offsetWidth;
+    slides[idx].classList.add('on');
+    countUp(slides[idx]);
+    document.getElementById('count').textContent = (idx + 1) + ' / ' + total;
+    document.querySelector('#progress i').style.width = ((idx + 1) / total * 100) + '%';
+    history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1));
+    renderPresenter();
+    if (broadcast && channel) channel.postMessage({ idx });
+  }
+
+  function renderPresenter() {
+    if (!isPresenter) return;
+    const s = slides[idx], nx = slides[idx + 1];
+    document.getElementById('p-title').textContent = (idx + 1) + ' / ' + total + ' · ' + s.dataset.name;
+    document.getElementById('p-notes').innerHTML = s.dataset.notes || '';
+    document.getElementById('p-next').textContent = nx ? 'Next: ' + nx.dataset.name : 'Last slide';
+  }
+
+  // Scale the stage to the window.
+  function fit() {
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.getElementById('stage').style.transform = 'scale(' + k + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  // Collapse the control bar under the window edge; remember the choice.
+  function setCollapsed(c) {
+    document.body.classList.toggle('collapsed', c);
+    try { localStorage.setItem('deck-collapsed', c ? '1' : ''); } catch (e) {}
+    (c ? document.getElementById('handle') : document.getElementById('collapse')).blur();
+  }
+  try { if (localStorage.getItem('deck-collapsed')) setCollapsed(true); } catch (e) {}
+
+  // When collapsed, the handle fades after a few still seconds so it doesn't show on stream.
+  let idleTimer;
+  addEventListener('mousemove', () => {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => document.body.classList.add('idle'), 2500);
+  });
+
+  const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+  document.getElementById('prev').onclick = () => go(idx - 1);
+  document.getElementById('next').onclick = () => go(idx + 1);
+  document.getElementById('full').onclick = fullscreen;
+  document.getElementById('collapse').onclick = () => setCollapsed(true);
+  document.getElementById('handle').onclick = () => setCollapsed(false);
+  document.getElementById('present').onclick = () => window.open(location.pathname + '?presenter#' + (idx + 1), 'arakun-presenter', 'width=1100,height=700');
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(idx - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(total - 1);
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === 'h' || k === 'H') setCollapsed(!document.body.classList.contains('collapsed'));
+    else if (k === 'p' || k === 'P') document.getElementById('present').click();
+    else if ('1234'.includes(k) && k.length === 1 && 'winner' in slides[idx].dataset) setWinner(+k);
+  });
+
+  // Presenter view: notes, next slide, a clock. Both windows follow each other.
+  if (isPresenter) {
+    document.body.classList.add('presenter');
+    let t0 = Date.now();
+    setInterval(() => {
+      const s = Math.floor((Date.now() - t0) / 1000);
+      document.getElementById('p-clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }, 500);
+    document.getElementById('p-prev').onclick = () => go(idx - 1);
+    document.getElementById('p-nextb').onclick = () => go(idx + 1);
+    document.getElementById('p-reset').onclick = () => { t0 = Date.now(); };
+    document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWinner(+b.dataset.w));
+  }
+  if (channel) channel.onmessage = ({ data }) => {
+    if ('idx' in data && data.idx !== idx) go(data.idx, false);
+    if ('winner' in data) setWinner(data.winner, false);
+  };
+
+  go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false);
+})();
+</script>
+</body>
+</html>

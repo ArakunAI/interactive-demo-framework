@@ -1,0 +1,19 @@
+{
+  "outputStyle": "default",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Bash(./scripts/deploy.sh:*)",
+      "Bash(scripts/deploy.sh:*)",
+      "Bash(npx wrangler:*)",
+      "Bash(npx --yes wrangler:*)",
+      "Bash(git push:*)"
+    ]
+  }
+}
