@@ -1,5 +1,10 @@
 # Run of show
 
+> This is the run of show from the morning of the first talk, kept as it was. It goes with
+> `artifacts/deck.html` and the first vote page. The talk itself ran a later version, with
+> stages and the stream overlay; that version is what the framework is built from.
+> For a new talk, write a new one: the `demo-run` skill says what goes in it.
+
 PostHog Community Demo Day, Mon Nov 30, 12:00 Chicago time, on PostHog's Discord.
 Arakun goes first. The script is planned at 7:08; Brittany's limit is 10 minutes.
 

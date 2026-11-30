@@ -1,0 +1,38 @@
+name: CI
+
+# Validates demo.config.json and runs the tests with ./scripts/check.sh, the
+# same command contributors run. Nothing to install and nothing to build.
+# Deploys are done by hand with ./scripts/deploy.sh, not from here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+# A pull request's runs share a group, so a new push cancels the old run. Pushes
+# to main get a group per commit, so every commit keeps its own result.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # The main ruleset can require this name; renaming it blocks every merge.
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - run: ./scripts/check.sh

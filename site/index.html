@@ -4,284 +4,378 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
-<title>Vote · Arakun at PostHog Demo Day</title>
-<meta name="description" content="Which one hurts most with your agents today? Vote, and watch Arakun fix the winner live.">
-<link rel="icon" href="https://doop.arakun.dev/a/GToC69rXx3.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<meta name="robots" content="noindex">
+<title>Demo</title>
+<meta name="description" content="">
+<link rel="icon" href="data:,">
+<!-- The audience page. Everything it says and its colors come from demo.config.json: the
+     Worker writes the config into the tag below on its way out (src/api.js).
+     What it shows follows the talk: the presenter window sets the stage (intro, vote,
+     demo, polls, thanks), and this page asks for it every two seconds. Reactions and
+     questions are open the whole talk. -->
+<script id="demo-config" type="application/json">null</script>
 <style>
-  :root { --black: #0b0b0b; --text: #f2f2f2; --muted: #a3a3a3; --faint: #737373; --line: #2b2b2b; --card: #151515;
-          --amber: #ffb547; --ink: #151515; --ease: cubic-bezier(.2, .8, .2, 1); }
+  /* The brand gives four colors and two fonts. Every gray is a mix of text and background,
+     so a light brand works with no extra rules. */
+  :root { --bg: #0b0b0b; --text: #f2f2f2; --accent: #ffb547; --on-accent: #151515;
+          --sans: "Geist"; --mono: "Geist Mono";
+          --muted: color-mix(in srgb, var(--text) 66%, var(--bg));
+          --faint: color-mix(in srgb, var(--text) 45%, var(--bg));
+          --line: color-mix(in srgb, var(--text) 9%, var(--bg));
+          --line-strong: color-mix(in srgb, var(--text) 14%, var(--bg));
+          --raised: color-mix(in srgb, var(--text) 5%, var(--bg));
+          --wash: color-mix(in srgb, var(--accent) 16%, transparent);
+          --ease: cubic-bezier(.2, .8, .2, 1); }
   * { margin: 0; box-sizing: border-box; }
-  body { min-height: 100vh; background: var(--black); color: var(--text); font-family: "Geist", system-ui, sans-serif;
+  body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--sans), system-ui, sans-serif;
          -webkit-font-smoothing: antialiased; display: flex; justify-content: center;
-         padding: max(40px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom)); }
+         padding: max(28px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom)); }
   main { width: 100%; max-width: 560px; }
-  button { -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .eyebrow { font: 500 12px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  .raccoon { width: 44px; flex: none; }
-  h1 { margin-top: 14px; font-size: clamp(30px, 8vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; }
-  h2 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-  .lede { margin-top: 10px; font-size: 17px; color: var(--muted); line-height: 1.45; }
-
-  .live { margin-top: 18px; display: flex; align-items: center; gap: 10px; font: 500 13px "Geist Mono", monospace;
-          letter-spacing: .04em; color: var(--muted); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); animation: breathe 2s ease-in-out infinite; }
+  .brand { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; letter-spacing: -.03em; color: var(--text); text-decoration: none; }
+  .brand img { height: 24px; max-width: 96px; }
+  .live { display: inline-flex; gap: 8px; align-items: center; font: 500 12px var(--mono), monospace; letter-spacing: .08em;
+          text-transform: uppercase; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: breathe 2s ease-in-out infinite; }
   .live.off .dot { background: var(--faint); animation: none; }
   @keyframes breathe { 50% { opacity: .3; } }
-  #total { color: var(--text); font-variant-numeric: tabular-nums; }
 
-  .opts { margin-top: 20px; display: grid; gap: 10px; }
+  /* One view per stage; body[data-view] picks it. */
+  [data-show] { display: none; }
+  body[data-view="loading"] .always { display: none; }
+  body[data-view="loading"] [data-show~="loading"], body[data-view="intro"] [data-show~="intro"],
+  body[data-view="vote"] [data-show~="vote"], body[data-view="demo"] [data-show~="demo"],
+  body[data-view="polls"] [data-show~="polls"], body[data-view="thanks"] [data-show~="thanks"] { display: block; }
+  #stage-view { margin-top: 44px; }
+  #stage-view.enter { animation: rise .6s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+  .eyebrow { font: 500 12px var(--mono), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  h1 { margin-top: 12px; font-size: clamp(30px, 8vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+  h2 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .lede { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .hint { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+  #status { min-height: 1.4em; margin-top: 14px; font-size: 16px; color: var(--muted); }
+  #status b { color: var(--text); }
+
+  .opts { display: grid; gap: 10px; padding: 0; margin-top: 22px; list-style: none; }
   button.opt { appearance: none; position: relative; overflow: hidden; width: 100%; padding: 0; border-radius: 12px;
-         border: 1px solid var(--line); background: var(--card); color: var(--text); text-align: left; cursor: pointer;
-         font: 600 18px "Geist", sans-serif; transition: border-color .2s, transform .12s var(--ease); }
-  button.opt:hover { border-color: var(--faint); }
-  button.opt:active { transform: scale(.985); }
-  button.opt[aria-pressed="true"] { border-color: var(--amber); }
-  .row { position: relative; z-index: 1; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 15px 16px; }
+         border: 1px solid var(--line-strong); background: var(--raised); color: var(--text); text-align: left; cursor: pointer;
+         font: 600 17px var(--sans), sans-serif; transition: border-color .2s, transform .12s var(--ease); }
+  button.opt:hover:not(:disabled) { border-color: var(--faint); }
+  button.opt:active:not(:disabled) { transform: scale(.985); }
+  button.opt:disabled { cursor: default; }
+  button.opt[aria-pressed="true"], button.opt.leading { border-color: var(--accent); }
+  .row { position: relative; z-index: 1; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; }
   .num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center;
-         font-size: 17px; transition: background .25s, border-color .25s, color .25s; }
-  button.opt[aria-pressed="true"] .num { border-color: var(--amber); background: var(--amber); color: var(--ink); }
-  .opts:not(.voted) .pct { display: none; }
-  .pct { font: 500 15px "Geist Mono", monospace; color: var(--muted); font-variant-numeric: tabular-nums; opacity: 0;
-         transition: opacity .4s; min-width: 3.2em; text-align: right; }
-  .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: #1f1f1f; transition: width .9s var(--ease); }
-  button.opt[aria-pressed="true"] .bar { background: rgba(255, 181, 71, .14); }
-  .voted .pct { opacity: 1; }
-  .tag { display: inline-block; margin-left: 8px; padding: 2px 6px; border-radius: 4px; font: 500 11px "Geist Mono", monospace;
-         letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px; background: var(--amber); color: var(--ink);
-         opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s var(--ease); }
-  .tag.on { opacity: 1; transform: none; }
-  .burst { position: absolute; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--amber);
+         font-size: 16px; transition: background .25s, border-color .25s, color .25s; }
+  button.opt[aria-pressed="true"] .num { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .pct { display: none; min-width: 3em; font: 500 15px var(--mono), monospace; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .opts.results .pct { display: block; }
+  .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--line-strong); transition: width .9s var(--ease); }
+  button.opt.leading .bar { background: var(--wash); }
+  .burst { position: absolute; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent);
            pointer-events: none; animation: burst .7s var(--ease) forwards; }
   @keyframes burst { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
 
-  #status { margin-top: 16px; min-height: 1.5em; font-size: 16px; color: var(--muted); }
-  #status b { color: var(--text); font-weight: 600; }
+  .poll + .poll { margin-top: 36px; }
+  .block { padding-top: 22px; margin-top: 32px; border-top: 1px solid var(--line); }
 
-  /* The parts that open after the first vote. */
-  .more { display: none; }
-  .has-voted .more { display: block; animation: rise .6s var(--ease) both; }
-  section.step { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
-  .hint { margin-top: 6px; font-size: 15px; color: var(--muted); }
-
-  .chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { appearance: none; position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--card); color: var(--text);
-          border-radius: 8px; padding: 10px 14px; font: 500 16px "Geist", sans-serif; cursor: pointer;
-          transition: border-color .2s, transform .12s var(--ease); display: inline-flex; align-items: center; gap: 8px; }
-  .chip:hover { border-color: var(--faint); }
-  .chip:active { transform: scale(.96); }
-  .chip[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
-  .chip .c { font: 400 13px "Geist Mono", monospace; color: var(--faint); }
-  .chip[aria-pressed="true"] .c { color: var(--amber); }
-
-  .react { flex: 1 1 0; justify-content: center; padding: 14px 10px; font-size: 16px; }
-  .react svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .react.pop { animation: pop .35s var(--ease); border-color: var(--amber); color: var(--amber); }
+  /* Big reaction buttons: the icon in the accent color, the word under it. */
+  .reacts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .react { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px 12px; border: 1px solid var(--line-strong);
+           border-radius: 12px; background: var(--raised); color: var(--text); font: 500 15px var(--sans), sans-serif; cursor: pointer;
+           transition: border-color .2s, transform .12s var(--ease); }
+  .react svg, .react img { width: 34px; height: 34px; }
+  .react svg { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .react:active { transform: scale(.94); }
+  .react.pop { border-color: var(--accent); animation: pop .3s var(--ease); }
   @keyframes pop { 40% { transform: scale(1.08); } }
-  .fly { position: fixed; z-index: 5; pointer-events: none; font: 600 15px "Geist", sans-serif; color: var(--amber);
-         animation: fly 1.1s var(--ease) forwards; }
+  .fly { position: fixed; z-index: 5; pointer-events: none; animation: fly 1.1s var(--ease) forwards; }
+  .fly svg, .fly img { width: 30px; height: 30px; }
+  .fly svg { fill: var(--accent); stroke: none; }
   @keyframes fly { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -70px); } }
 
-  textarea { width: 100%; margin-top: 14px; min-height: 92px; resize: vertical; border-radius: 8px; border: 1px solid var(--line);
-             background: var(--card); color: var(--text); padding: 12px 14px; font: 400 16px/1.4 "Geist", sans-serif; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { appearance: none; display: inline-flex; flex: 1 1 auto; gap: 8px; align-items: center; justify-content: center; padding: 12px 14px;
+          border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--text);
+          font: 500 16px var(--sans), sans-serif; cursor: pointer; transition: border-color .2s, transform .12s var(--ease); }
+  .chip:hover { border-color: var(--faint); }
+  .chip:active { transform: scale(.96); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .chip .c { font: 400 13px var(--mono), monospace; color: var(--faint); }
+  .chip .c:empty { display: none; }
+
+  textarea { width: 100%; margin-top: 14px; min-height: 92px; border-radius: 8px; border: 1px solid var(--line-strong);
+             background: var(--raised); color: var(--text); padding: 12px 14px; font: 400 16px/1.4 var(--sans), sans-serif; }
   textarea::placeholder { color: var(--faint); }
   .ask-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  #ask-count { font: 400 13px "Geist Mono", monospace; color: var(--faint); }
-  .primary { appearance: none; border: 0; border-radius: 8px; padding: 11px 18px; background: var(--amber); color: var(--ink);
-             font: 600 16px "Geist", sans-serif; cursor: pointer; transition: opacity .15s, transform .12s var(--ease); }
-  .primary:active { transform: scale(.97); }
+  .count { font: 400 13px var(--mono), monospace; color: var(--faint); }
+  .primary { appearance: none; border: 0; border-radius: 8px; padding: 11px 18px; background: var(--accent); color: var(--on-accent);
+             font: 600 16px var(--sans), sans-serif; cursor: pointer; }
   .primary:disabled { opacity: .4; cursor: default; }
-  .note { margin-top: 10px; min-height: 1.4em; font-size: 15px; color: var(--muted); }
-  .sr { position: absolute; left: -9999px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
 
-  .install { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); }
-  .install p { font-size: 15px; color: var(--muted); }
+  footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); }
   .cmd { margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 8px;
-         background: var(--card); border: 1px solid var(--line); font: 400 14px "Geist Mono", monospace; overflow: hidden; }
-  .cmd code { flex: 1; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .cmd .prompt { color: var(--faint); }
-  .cmd .url { color: var(--amber); }
-  #copy { appearance: none; flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px;
-          padding: 6px 10px; font: 500 13px "Geist", sans-serif; cursor: pointer; transition: color .15s, border-color .15s; }
-  #copy:hover { color: var(--text); border-color: var(--faint); }
+         background: var(--raised); border: 1px solid var(--line-strong); font: 400 14px var(--mono), monospace; }
+  .cmd code { flex: 1; font-family: inherit; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cmd .url { color: var(--accent); }
+  .cmd button { appearance: none; flex: none; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); border-radius: 4px;
+          padding: 6px 10px; font: 500 13px var(--sans), sans-serif; cursor: pointer; }
   .links { margin-top: 14px; font-size: 15px; }
   .links a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--faint); }
-  .links a:hover { text-decoration-color: var(--amber); }
 
-  .rise { opacity: 0; transform: translateY(12px); animation: rise .6s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms); }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .rise, .has-voted .more { animation: none; opacity: 1; transform: none; }
-    .bar, .num, .tag { transition: none; }
-    .dot { animation: none; }
+    #stage-view.enter, .dot, .react.pop { animation: none; }
+    .bar, .num, button.opt, .chip { transition: none; }
     .burst, .fly { display: none; }
-    .react.pop { animation: none; }
   }
 </style>
-</head>
-<body>
-<main>
-  <header class="rise" style="--i:0">
-    <div class="eyebrow">Arakun · PostHog Community Demo Day</div>
-    <img class="raccoon" src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="Arakun">
-  </header>
-  <h1 class="rise" style="--i:1">Which one hurts most with your agents today?</h1>
-  <p class="lede rise" style="--i:2">Tap one. The winner is what we fix live, on stream.</p>
-
-  <div class="live rise" style="--i:3" id="live" aria-live="polite"><span class="dot"></span><span><span id="total">0</span> <span id="votes-word">votes</span> so far</span></div>
-
-  <div class="opts" role="group" aria-label="Vote options">
-    <button class="opt rise" style="--i:4" data-option="1" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">1</span><span class="label">I can’t tell which agent needs me.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
-    <button class="opt rise" style="--i:5" data-option="2" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">2</span><span class="label">My agents step on each other.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
-    <button class="opt rise" style="--i:6" data-option="3" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">3</span><span class="label">I have to sit and watch.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
-    <button class="opt rise" style="--i:7" data-option="4" aria-pressed="false"><span class="bar"></span><span class="row"><span class="num">4</span><span class="label">I paste secrets into chat.<span class="tag">Leading</span></span><span class="pct"></span></span></button>
-  </div>
-
-  <p id="status" aria-live="polite"></p>
-
-  <section class="step more" aria-labelledby="react-title">
-    <h2 id="react-title">React while you watch</h2>
-    <p class="hint">Your reactions fly across the slides on stream.</p>
-    <div class="chips" role="group" aria-label="Reactions">
-      <button class="chip react" data-kind="need" aria-label="React: I need this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>I need this</button>
-      <button class="chip react" data-kind="wow" aria-label="React: Wow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Wow</button>
-      <button class="chip react" data-kind="more" aria-label="React: Show me more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Show me more</button>
-    </div>
-  </section>
-
-  <section class="step more" aria-labelledby="agent-title">
-    <h2 id="agent-title">Which agent would you run in Arakun first?</h2>
-    <p class="hint">The answers show up live on the last slides.</p>
-    <div class="chips" role="group" aria-labelledby="agent-title">
-      <button class="chip" data-agent="claude" aria-pressed="false">Claude Code <span class="c"></span></button>
-      <button class="chip" data-agent="codex" aria-pressed="false">Codex <span class="c"></span></button>
-      <button class="chip" data-agent="cursor" aria-pressed="false">Cursor <span class="c"></span></button>
-      <button class="chip" data-agent="opencode" aria-pressed="false">OpenCode <span class="c"></span></button>
-      <button class="chip" data-agent="droid" aria-pressed="false">Droid <span class="c"></span></button>
-      <button class="chip" data-agent="other" aria-pressed="false">Something else <span class="c"></span></button>
-    </div>
-  </section>
-
-  <section class="step more" aria-labelledby="ask-title">
-    <h2 id="ask-title">Ask Rik something</h2>
-    <p class="hint">Or tell us what would stop you from using it. Rik sees it during the demo.</p>
-    <label for="ask" class="sr">Your question</label>
-    <textarea id="ask" maxlength="280" placeholder="Does it work with my own models?"></textarea>
-    <div class="ask-row"><span id="ask-count">0 / 280</span><button class="primary" id="send" disabled>Send</button></div>
-    <p class="note" id="ask-note" aria-live="polite"></p>
-  </section>
-
-  <section class="install rise" style="--i:8">
-    <p>Try Arakun yourself. One line, on Linux and macOS:</p>
-    <div class="cmd"><code><span class="prompt">$ </span>curl -fsSL <span class="url">https://arakun.dev/install</span> | sh</code><button id="copy" aria-label="Copy the install command">Copy</button></div>
-    <p class="links"><a href="https://arakun.dev">arakun.dev</a> · <a href="https://github.com/ArakunHQ/arakun">GitHub</a></p>
-  </section>
-</main>
-
-<script src="https://unpkg.com/posthog-js@1/dist/array.full.js"></script>
 <script>
-(() => {
-  // Arakun's PostHog project. This is the public browser key, safe to ship in a page.
-  if (window.posthog) posthog.init('phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ', {
-    api_host: 'https://us.i.posthog.com',
-    person_profiles: 'identified_only',
-  });
-  const track = (event, props) => { try { window.posthog && posthog.capture(event, props); } catch (e) {} };
+  // Runs before the first paint, so the page never shows in another brand's colors.
+  function applyBrand(brand) {
+    const root = document.documentElement.style, c = brand.colors;
+    root.setProperty('--bg', c.background);
+    root.setProperty('--text', c.text);
+    root.setProperty('--accent', c.accent);
+    root.setProperty('--on-accent', c.onAccent);
+    root.setProperty('--sans', '"' + brand.fonts.sans + '"');
+    root.setProperty('--mono', '"' + brand.fonts.mono + '"');
+    // Tells the browser which scrollbars and form controls fit the background.
+    const [r, g, b] = [1, 3, 5].map(i => parseInt((c.background.length === 4 ? c.background.replace(/[0-9a-f]/gi, x => x + x) : c.background).slice(i, i + 2), 16));
+    root.colorScheme = r * 299 + g * 587 + b * 114 > 128000 ? 'light' : 'dark';
+    if (brand.fonts.stylesheet) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = brand.fonts.stylesheet;
+      document.head.appendChild(link);
+    }
+  }
+  var CONFIG = JSON.parse(document.getElementById('demo-config').textContent);
+  if (CONFIG) applyBrand(CONFIG.brand);
+</script>
+</head>
+<body data-view="loading">
+<main id="app"></main>
 
-  const $ = id => document.getElementById(id);
-  const buttons = [...document.querySelectorAll('button.opt')];
-  const agentChips = [...document.querySelectorAll('[data-agent]')];
-  const opts = document.querySelector('.opts');
+<script>
+(async () => {
+  const app = document.getElementById('app');
+
+  // Builds an element: h('button', { class: 'chip' }, 'Wow'). Text always goes in as text,
+  // never as HTML, so nothing in the config or from the API can inject markup.
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== false && v != null) el.setAttribute(k, v);
+    el.append(...children.flat().filter(c => c != null && c !== false && c !== ''));
+    return el;
+  }
+
+  // No config in the page: it was opened as a file or from another server. Ask the API.
+  if (!CONFIG) {
+    try {
+      const r = await fetch('/api/config', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      CONFIG = await r.json();
+      applyBrand(CONFIG.brand);
+      document.title = CONFIG.brand.name;
+    } catch (e) {
+      document.body.dataset.view = '';
+      app.append(h('h1', null, 'This page needs its Worker.'), h('p', { class: 'lede' }, 'Run ./scripts/dev.sh and open http://localhost:8787.'));
+      return;
+    }
+  }
+  const { brand, event, intro, vote, polls, reactions, questions, thanks, cta, analytics } = CONFIG;
+
+  // PostHog, when the config has a project token. It keeps nothing on the phone
+  // (persistence: memory), so the page needs no cookie banner. The script is PostHog's
+  // own loader: calls made before it arrives are kept and sent once it has.
+  const ph = analytics && analytics.posthog;
+  // A local preview must not put test votes in the real project.
+  const tracking = ph && !/^(localhost|127\.|\[::1\])/.test(location.host);
+  if (tracking) {
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture register".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init(ph.key, {
+      api_host: ph.host,
+      person_profiles: 'identified_only',
+      persistence: 'memory',
+      autocapture: false,
+      disable_session_recording: true,
+      advanced_disable_flags: true,
+    });
+  }
+  const track = (name, props) => { try { if (tracking) posthog.capture(name, props); } catch (e) {} };
+
+  const ICONS = {
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    thumb: 'M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 16.9 20H7z',
+    spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',
+    arrow: 'M5 12h14M13 6l6 6-6 6',
+    bolt: 'M13 3 5 13h6l-1 8 8-10h-6l1-8z',
+    smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.5M15 9.5v.5',
+  };
+  // "logo" is the brand's own logo, as a picture.
+  function icon(name) {
+    if (name === 'logo') return h('img', { src: brand.logo, alt: '' });
+    if (!ICONS[name]) return null;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  // Build the page.
+  const live = h('span', { class: 'live' }, h('span', { class: 'dot' }), h('span', { id: 'live-word' }, 'Live'));
+  const buttons = vote.options.map((o, n) =>
+    h('button', { class: 'opt', 'data-option': n + 1, 'aria-pressed': 'false' },
+      h('span', { class: 'bar' }),
+      h('span', { class: 'row' }, h('span', { class: 'num' }, String(n + 1)), h('span', { class: 'label' }, o.label), h('span', { class: 'pct' }))));
+  const opts = h('ol', { class: 'opts' }, buttons.map(b => h('li', null, b)));
+  const voteEyebrow = h('div', { class: 'eyebrow' }, 'Vote now');
+  const voteTitle = h('h1', null, vote.question);
+  const voteLede = h('p', { class: 'lede' }, vote.lede);
+  const status = h('p', { id: 'status', role: 'status' });
+
+  const pollChips = {};
+  const pollBlocks = polls.map(p => {
+    pollChips[p.id] = p.options.map(o => h('button', { class: 'chip', 'data-option': o.id, 'aria-pressed': 'false' }, o.label, ' ', h('span', { class: 'c' })));
+    return h('div', { class: 'poll' }, h('h1', null, p.question), p.hint && h('p', { class: 'lede' }, p.hint), h('div', { class: 'chips' }, pollChips[p.id]));
+  });
+  const reactButtons = reactions.map(r =>
+    h('button', { class: 'react', 'data-kind': r.id, type: 'button', 'aria-label': 'Send: ' + r.label }, icon(r.icon), h('span', null, r.label)));
+
+  const ask = h('textarea', { id: 'ask', maxlength: 280, placeholder: questions ? questions.placeholder : '' });
+  const send = h('button', { class: 'primary', disabled: '', type: 'submit' }, 'Send');
+  const askCount = h('span', { class: 'count' }, '0 / 280');
+  const askNote = h('p', { class: 'hint', role: 'status' });
+  const askForm = questions && h('form', { class: 'block' },
+    h('h2', null, questions.title), h('p', { class: 'hint' }, questions.hint),
+    h('label', { class: 'sr', for: 'ask' }, 'Your question'), ask,
+    h('div', { class: 'ask-row' }, askCount, send), askNote);
+  const copy = h('button', { 'aria-label': 'Copy the command' }, 'Copy');
+  // In a command, the address is what the eye should find.
+  const command = text => text.split(/(https?:\/\/\S+)/).map((part, n) => (n % 2 ? h('span', { class: 'url' }, part) : part));
+  const lockup = [brand.logo && h('img', { src: brand.logo, alt: '' }), brand.name];
+
+  const view = h('div', { id: 'stage-view', 'aria-live': 'polite' },
+    h('section', { 'data-show': 'loading' }, h('p', { class: 'lede' }, 'Connecting…')),
+    h('section', { 'data-show': 'intro' }, event.name && h('div', { class: 'eyebrow' }, event.name), h('h1', null, intro.title), h('p', { class: 'lede' }, intro.lede)),
+    h('section', { 'data-show': 'vote demo' }, voteEyebrow, voteTitle, voteLede, opts, status),
+    h('section', { 'data-show': 'polls' }, h('div', { class: 'eyebrow' }, polls.length > 1 ? 'A few quick questions' : 'One quick question'), pollBlocks),
+    h('section', { 'data-show': 'thanks' }, h('div', { class: 'eyebrow' }, thanks.eyebrow), h('h1', null, thanks.title), thanks.lede && h('p', { class: 'lede' }, thanks.lede)),
+    // Reactions and questions are open the whole talk, whatever the stage.
+    h('section', { class: 'always' },
+      reactions.length > 0 && h('div', { class: 'block' }, h('h2', null, 'React'), h('p', { class: 'hint' }, 'Tap as much as you like. It flies across the screen.'), h('div', { class: 'reacts' }, reactButtons)),
+      askForm));
+  app.append(
+    h('header', null, brand.url ? h('a', { class: 'brand', href: brand.url }, lockup) : h('span', { class: 'brand' }, lockup), live),
+    view,
+    ...(cta ? [h('footer', null,
+      cta.text && h('p', { class: 'hint' }, cta.text),
+      cta.command && h('div', { class: 'cmd' }, h('code', null, command(cta.command)), copy),
+      cta.links.length > 0 && h('p', { class: 'links' }, cta.links.flatMap((l, n) => [n ? ' · ' : null, h('a', { href: l.url }, l.label)])))] : []));
+
+  // What this phone has done. A random id stands in for the person; no name, no account.
   const store = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
   };
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  let voter = store.get('demo-voter');
+  if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('demo-voter', voter); }
+  // A vote kept from an older config may point at an option that is gone.
+  let mine = store.get('demo-vote') || null;
+  if (mine && !(Number(mine) >= 1 && Number(mine) <= vote.options.length)) mine = null;
+  const picks = {};
+  for (const p of polls) {
+    const saved = store.get('demo-poll-' + p.id);
+    picks[p.id] = p.options.some(o => o.id === saved) ? saved : null;
+  }
+  let data = null;
 
-  let voter = store.get('demo-day-voter');
-  if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('demo-day-voter', voter); }
-  let mine = store.get('demo-day-vote') || null;
-  let myAgent = store.get('demo-day-agent') || null;
-  let shownTotal = 0;
-
-  const post = async (path, data) => {
-    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voter, ...data }) });
-    const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body.error || 'That didn’t work. Try again.');
-    return body;
+  const post = async (path, body) => {
+    const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voter, ...body }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(out.error || 'That didn’t work. Try again.');
+    return out;
   };
+  // say('You voted ', ['#2'], '.'): a part in brackets is bold.
+  const say = (...parts) => status.replaceChildren(...parts.map(p => (Array.isArray(p) ? h('b', null, p[0]) : p)));
 
-  function animateTotal(to) {
-    const from = shownTotal, t0 = performance.now();
-    shownTotal = to;
-    $('votes-word').textContent = to === 1 ? 'vote' : 'votes';
-    const step = now => {
-      const p = Math.min(1, (now - t0) / 500);
-      $('total').textContent = Math.round(from + (to - from) * p);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
+  function render() {
+    if (!data) return;
+    // A reset on the presenter's side starts a new round: this phone may vote again.
+    const round = store.get('demo-round');
+    if (round && Number(round) !== data.round) {
+      mine = null;
+      store.set('demo-vote', '');
+      for (const p of polls) { picks[p.id] = null; store.set('demo-poll-' + p.id, ''); }
+      say('New round. ', ['Vote again.']);
+    }
+    store.set('demo-round', data.round);
 
-  function showVotedState() {
-    document.body.classList.toggle('has-voted', Boolean(mine));
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.option === mine)));
-    agentChips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.agent === myAgent)));
-  }
+    // A demo without polls has nothing to show on that stage, so it keeps the result up.
+    const next = data.stage === 'polls' && !polls.length ? 'demo' : data.stage;
+    if (document.body.dataset.view !== next) {
+      document.body.dataset.view = next;
+      view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
+    }
 
-  function render(data) {
-    if (!data || !data.counts) return;
-    $('live').classList.remove('off');
-    if (data.total !== shownTotal) animateTotal(data.total);
-    // The votes were reset since this phone voted: let it vote again.
-    const round = store.get('demo-day-round');
-    if (mine && data.round && round && Number(round) !== data.round) newRound();
-    if (mine && data.round && !round) store.set('demo-day-round', data.round);
-    if (!mine) return; // Results show after you vote, so they don't sway you.
-    opts.classList.add('voted');
-    buttons.forEach(b => {
-      const n = data.counts[b.dataset.option] || 0;
-      const pct = data.total ? Math.round(n / data.total * 100) : 0;
-      b.querySelector('.bar').style.width = pct + '%';
+    const open = data.stage === 'vote';
+    // Results show once you have voted, so they don't sway you, and for everyone once the vote is closed.
+    const showResults = !open || Boolean(mine);
+    const one = data.leaders.length === 1 ? data.leaders[0] : null;
+    opts.classList.toggle('results', showResults);
+    buttons.forEach((b, i) => {
+      const n = data.counts[i + 1] || 0, pct = data.total ? Math.round(n / data.total * 100) : 0;
+      b.disabled = !open;
+      b.setAttribute('aria-pressed', String(b.dataset.option === mine));
+      b.classList.toggle('leading', showResults && one === i + 1);
+      b.querySelector('.bar').style.width = showResults ? pct + '%' : '0';
       b.querySelector('.pct').textContent = pct + '%';
-      b.querySelector('.tag').classList.toggle('on', data.leaders.length === 1 && data.leaders[0] === Number(b.dataset.option));
-      b.setAttribute('aria-label', b.querySelector('.label').firstChild.textContent + ' ' + pct + ' percent');
     });
-    if (data.agents) agentChips.forEach(c => {
-      const n = data.agents[c.dataset.agent] || 0;
-      c.querySelector('.c').textContent = n ? String(n) : '';
-    });
+    if (open) {
+      voteEyebrow.textContent = 'Vote now · ' + plural(data.total, 'vote', 'votes') + ' so far';
+      voteTitle.textContent = vote.question;
+      voteLede.textContent = vote.lede;
+    } else {
+      voteEyebrow.textContent = 'The vote is closed · ' + plural(data.total, 'vote', 'votes');
+      voteTitle.textContent = !data.leaders.length ? 'No votes yet.'
+        : one ? '#' + one + ' won: ' + vote.options[one - 1].label
+        : 'A tie: #' + data.leaders.join(' and #') + '.';
+      voteLede.textContent = vote.closed;
+    }
+    for (const p of polls) {
+      const counts = (data.polls[p.id] || { counts: {} }).counts;
+      pollChips[p.id].forEach(c => {
+        c.setAttribute('aria-pressed', String(c.dataset.option === picks[p.id]));
+        c.querySelector('.c').textContent = counts[c.dataset.option] ? String(counts[c.dataset.option]) : '';
+      });
+    }
   }
-
-  function newRound() {
-    mine = null; myAgent = null;
-    store.set('demo-day-vote', ''); store.set('demo-day-agent', '');
-    opts.classList.remove('voted');
-    buttons.forEach(b => {
-      b.removeAttribute('aria-label');
-      b.querySelector('.bar').style.width = '0';
-      b.querySelector('.tag').classList.remove('on');
-    });
-    agentChips.forEach(c => { c.querySelector('.c').textContent = ''; });
-    showVotedState();
-    say('New round. <b>Vote again.</b>');
-  }
-
-  function say(html) { $('status').innerHTML = html; }
 
   async function poll() {
+    if (document.hidden) return;
     try {
       const r = await fetch('/api/results', { cache: 'no-store' });
-      if (r.ok) render(await r.json()); else $('live').classList.add('off');
-    } catch (e) { $('live').classList.add('off'); }
+      if (!r.ok) throw new Error(r.status);
+      data = await r.json();
+      live.classList.remove('off');
+      live.lastChild.textContent = 'Live';
+      render();
+    } catch (e) {
+      live.classList.add('off');
+      live.lastChild.textContent = 'Reconnecting';
+    }
   }
 
   function burst(button) {
-    const num = button.querySelector('.num');
-    const ring = document.createElement('span');
-    ring.className = 'burst';
+    const num = button.querySelector('.num'), ring = h('span', { class: 'burst' });
     ring.style.left = num.offsetLeft + 16 + 'px';
     ring.style.top = num.offsetTop + 'px';
     button.appendChild(ring);
@@ -289,87 +383,85 @@
     if (navigator.vibrate) navigator.vibrate(12);
   }
 
-  async function vote(button) {
-    const option = button.dataset.option;
+  buttons.forEach(b => b.addEventListener('click', async () => {
+    const option = b.dataset.option, before = mine;
     if (option === mine) return;
-    const before = mine;
-    burst(button);
+    burst(b);
     mine = option;
-    showVotedState();
+    render();
     say('Saving your vote…');
     try {
-      const data = await post('/api/vote', { option: Number(option) });
-      store.set('demo-day-vote', option);
-      if (data.round) store.set('demo-day-round', data.round);
-      if (before) track('demo_vote_changed', { from: Number(before), option: Number(option) });
-      else track('demo_vote', { option: Number(option), label: button.querySelector('.label').firstChild.textContent.trim() });
-      render(data);
-      say(before ? 'Changed to <b>#' + option + '</b>. Tap another to change again.'
-                 : 'You voted <b>#' + option + '</b>. Watch the stream: the winner gets fixed live.');
+      data = await post('vote', { option: Number(option) });
+      store.set('demo-vote', option);
+      render();
+      if (before) say('Changed to ', ['#' + option], '.');
+      else say('You voted ', ['#' + option], '. ' + vote.thanks);
+      // The vote count in PostHog reads demo_vote and its option. Don't rename them.
+      if (before) track('demo_vote_changed', { option: Number(option), from: Number(before) });
+      else track('demo_vote', { option: Number(option), label: vote.options[option - 1].label });
     } catch (e) {
       mine = before;
-      showVotedState();
+      render();
       say(navigator.onLine === false ? 'No connection. Tap again when you’re back online.' : e.message);
     }
-  }
-  buttons.forEach(b => b.addEventListener('click', () => vote(b)));
-
-  agentChips.forEach(c => c.addEventListener('click', async () => {
-    const before = myAgent;
-    myAgent = c.dataset.agent;
-    showVotedState();
-    try {
-      render(await post('/api/agent', { agent: myAgent }));
-      store.set('demo-day-agent', myAgent);
-      track('demo_agent_pick', { agent: myAgent });
-    } catch (e) { myAgent = before; showVotedState(); say(e.message); }
   }));
 
-  // Reactions: one every 1.5 seconds per phone, so the slides don't flood.
+  for (const p of polls) pollChips[p.id].forEach(c => c.addEventListener('click', async () => {
+    const before = picks[p.id];
+    picks[p.id] = c.dataset.option;
+    render();
+    try {
+      data = await post('poll', { poll: p.id, option: picks[p.id] });
+      store.set('demo-poll-' + p.id, picks[p.id]);
+      render();
+      track('demo_poll_vote', { poll: p.id, option: picks[p.id] });
+    } catch (e) { picks[p.id] = before; render(); }
+  }));
+
+  // One reaction per phone every 0.7 seconds; the Worker refuses faster ones anyway.
   let lastReact = 0;
-  document.querySelectorAll('.react').forEach(b => b.addEventListener('click', async () => {
+  reactButtons.forEach(b => b.addEventListener('click', () => {
     const now = Date.now();
-    if (now - lastReact < 1500) return;
+    if (now - lastReact < 700) return;
     lastReact = now;
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-    const r = b.getBoundingClientRect(), fly = document.createElement('span');
-    fly.className = 'fly'; fly.textContent = '+1';
+    const r = b.getBoundingClientRect(), fly = h('span', { class: 'fly' });
+    const picture = b.querySelector('svg, img');
+    if (picture) fly.append(picture.cloneNode(true)); else fly.textContent = '+1';
     fly.style.left = r.left + r.width / 2 + 'px'; fly.style.top = r.top - 6 + 'px';
     document.body.appendChild(fly); setTimeout(() => fly.remove(), 1200);
     if (navigator.vibrate) navigator.vibrate(8);
-    try { await post('/api/react', { kind: b.dataset.kind }); track('demo_reaction', { kind: b.dataset.kind }); }
-    catch (e) { say(e.message); }
+    post('react', { kind: b.dataset.kind }).then(() => track('demo_reaction', { kind: b.dataset.kind })).catch(() => {});
   }));
 
-  const ask = $('ask'), send = $('send');
   ask.addEventListener('input', () => {
-    $('ask-count').textContent = ask.value.length + ' / 280';
+    askCount.textContent = ask.value.length + ' / 280';
     send.disabled = ask.value.trim().length < 2;
   });
-  send.addEventListener('click', async () => {
+  if (askForm) askForm.addEventListener('submit', async e => {
+    e.preventDefault();
     send.disabled = true;
     try {
-      await post('/api/ask', { text: ask.value });
-      ask.value = ''; $('ask-count').textContent = '0 / 280';
-      $('ask-note').textContent = 'Sent. Rik sees it now.';
+      await post('ask', { text: ask.value });
+      ask.value = ''; askCount.textContent = '0 / 280';
+      askNote.textContent = questions.sent;
       track('demo_question_sent');
-    } catch (e) { $('ask-note').textContent = e.message; send.disabled = false; }
+    } catch (err) { askNote.textContent = err.message; send.disabled = false; }
   });
 
-  $('copy').addEventListener('click', async e => {
+  copy.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText('curl -fsSL https://arakun.dev/install | sh');
-      e.target.textContent = 'Copied';
-      track('install_command_copied', { source: 'demo_day_vote' });
-    } catch (err) { e.target.textContent = 'Select it'; }
-    setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+      await navigator.clipboard.writeText(cta.command);
+      copy.textContent = 'Copied';
+      track('demo_cta_copied');
+    } catch (err) { copy.textContent = 'Select it'; }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
   });
 
-  showVotedState();
-  if (mine) say('You voted <b>#' + mine + '</b>. Tap another to change it.');
+  if (mine) say('You voted ', ['#' + mine], '.');
   poll();
-  setInterval(() => { if (!document.hidden) poll(); }, 2000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  setInterval(poll, 2000);
+  document.addEventListener('visibilitychange', poll);
 })();
 </script>
 </body>

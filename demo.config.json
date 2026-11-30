@@ -1,0 +1,291 @@
+{
+  "brand": {
+    "name": "Arakun",
+    "url": "https://arakun.dev",
+    "logo": "/brand/mark.svg",
+    "icon": "/brand/favicon.svg",
+    "colors": {
+      "background": "#0b0b0b",
+      "text": "#f2f2f2",
+      "accent": "#ffb547",
+      "onAccent": "#151515"
+    },
+    "fonts": {
+      "sans": "Geist",
+      "mono": "Geist Mono",
+      "stylesheet": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    }
+  },
+  "event": {
+    "name": "PostHog Community Demo Day",
+    "date": "Nov 30",
+    "presenter": "Rik"
+  },
+  "intro": {
+    "title": "Rik is presenting Arakun.",
+    "lede": "One window for your coding agents. Keep this page open: the vote opens in a minute."
+  },
+  "vote": {
+    "question": "Which one hurts most with your agents today?",
+    "lede": "Tap one. The winner is what Rik fixes live.",
+    "thanks": "Watch the stream.",
+    "options": [
+      {
+        "label": "I can’t tell which agent needs me.",
+        "answer": "Arakun shows which agent needs you."
+      },
+      {
+        "label": "My agents step on each other.",
+        "answer": "Each agent works in its own copy."
+      },
+      {
+        "label": "I have to sit and watch.",
+        "answer": "You can walk away. Your phone has it."
+      },
+      {
+        "label": "I paste secrets into chat.",
+        "answer": "Secrets never touch the chat."
+      }
+    ],
+    "closed": "Watch the stream: Rik shows it live in Arakun. React while you watch."
+  },
+  "reactions": [
+    {
+      "id": "heart",
+      "label": "Heart",
+      "icon": "heart"
+    },
+    {
+      "id": "raccoon",
+      "label": "Raccoon",
+      "icon": "logo"
+    },
+    {
+      "id": "like",
+      "label": "Like",
+      "icon": "thumb"
+    }
+  ],
+  "polls": [
+    {
+      "id": "agent",
+      "question": "Which agent would you run in Arakun first?",
+      "options": [
+        {
+          "id": "claude",
+          "label": "Claude Code"
+        },
+        {
+          "id": "codex",
+          "label": "Codex"
+        },
+        {
+          "id": "cursor",
+          "label": "Cursor"
+        },
+        {
+          "id": "opencode",
+          "label": "OpenCode"
+        },
+        {
+          "id": "droid",
+          "label": "Droid"
+        },
+        {
+          "id": "other",
+          "label": "Something else"
+        }
+      ]
+    }
+  ],
+  "questions": {
+    "title": "Ask Rik something",
+    "hint": "Or tell us what would stop you from using it. It can show on the stream.",
+    "placeholder": "Does it work with my own models?"
+  },
+  "thanks": {
+    "eyebrow": "Thanks for watching",
+    "title": "Try it on your own agents.",
+    "lede": "One line installs it. Tell us what stops you, in the Discord chat or on GitHub."
+  },
+  "closed": {
+    "title": "No demo at the moment",
+    "lede": "Come back during the next talk, or see arakun.dev."
+  },
+  "cta": {
+    "text": "Try Arakun yourself. One line, on Linux and macOS:",
+    "command": "curl -fsSL https://arakun.dev/install | sh",
+    "links": [
+      {
+        "label": "arakun.dev",
+        "url": "https://arakun.dev"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/ArakunHQ/arakun"
+      }
+    ]
+  },
+  "analytics": {
+    "posthog": {
+      "key": "phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ",
+      "host": "https://events.arakun.dev",
+      "projectId": 736741
+    }
+  },
+  "limits": {
+    "votersPerNetwork": 6
+  },
+  "deck": {
+    "slides": [
+      {
+        "type": "title",
+        "name": "We",
+        "time": 20,
+        "logo": true,
+        "eyebrow": "Karlo · Rik · Dani",
+        "title": "We’re building Arakun for people who hand their workday to coding agents.",
+        "sub": "Because watching them became the job.",
+        "notes": "Hi everyone. I’m Rik. [pause]\n*We’re building Arakun for people who hand their workday to coding agents.*\nBecause watching them became the job. [pause]\nArakun puts every agent in one window, and tells you when one needs you. [next]"
+      },
+      {
+        "type": "title",
+        "name": "One of us, one month",
+        "time": 10,
+        "eyebrow": "Chapter 1 · The month",
+        "title": "One of us.\n*One month.*",
+        "sub": "Every session Karlo ran, Oct 27 to Nov 27.",
+        "notes": "This is Karlo’s month. [pause]\nEvery agent session he ran, from October 27 to November 27. [next]"
+      },
+      {
+        "type": "number",
+        "name": "185 sessions",
+        "time": 8,
+        "eyebrow": "Chapter 1 · The month",
+        "value": 185,
+        "label": "agent sessions.",
+        "notes": "*185* agent sessions. [next]"
+      },
+      {
+        "type": "number",
+        "name": "How's it going",
+        "time": 15,
+        "eyebrow": "Chapter 2 · The problem",
+        "value": 148,
+        "suffix": "×",
+        "accent": true,
+        "label": "“How’s it going?”",
+        "notes": "And here is the problem. [pause]\nHe typed *“how’s it going?”* to an agent… [pause]\n*148 times.* [pause]\nThat’s the job now. Checking in. [next]"
+      },
+      {
+        "type": "number",
+        "name": "4 min 55 s",
+        "time": 15,
+        "eyebrow": "Chapter 3 · What they did · Nov 13",
+        "value": "4 min 55 s",
+        "accent": true,
+        "label": "of agent work, from a tweet to an application.",
+        "sub": "13 turns. The rest of the time was us answering its questions.",
+        "notes": "On November 13, an agent went from a tweet to a working application. [pause]\n*Under five minutes* of agent work. [pause]\nThe rest of the time was us, answering its questions. [next]"
+      },
+      {
+        "type": "title",
+        "name": "So we stopped asking",
+        "time": 10,
+        "eyebrow": "Chapter 4 · What we built",
+        "title": "So we *stopped asking.*",
+        "sub": "Arakun tells us.",
+        "notes": "So we stopped asking how it’s going. [pause]\n*Arakun tells us.* [pause]\nNow it’s your turn. [next]"
+      },
+      {
+        "type": "vote",
+        "name": "Vote",
+        "time": 160,
+        "eyebrow": "Your turn · vote now",
+        "notes": "Open the link in the chat, or scan the code. [pause]\nOne question: *which one hurts most with your agents today?* [wait 20 s, read the bars out loud]\nYou can react the whole time: hearts, raccoons, likes. They fly across this screen. [pause]\nOK. *Number N* is winning. [press Close vote] Let me show you. [switch to Arakun]\n- 1 · “I’m not watching any of them. This one needs me. The island told me.”\n- 2 · “Same file, three agents. Each one has its own copy. Nobody breaks anybody.”\n- 3 · “I’m walking away.” [stand up] “My phone asks. I tap allow.”\n- 4 · “It needs a key. It doesn’t ask in the chat. It asks on a card. The agent never sees it.”\n[back to the slides] [next]"
+      },
+      {
+        "type": "winner",
+        "name": "You picked #N",
+        "time": 15,
+        "title": "You picked",
+        "line": "That’s what you just saw.",
+        "notes": "You picked *#N*. [pause]\nThat’s what you just saw. [next]"
+      },
+      {
+        "type": "poll",
+        "name": "11 installs",
+        "time": 45,
+        "poll": "agent",
+        "eyebrow": "Where we are · 16 days public",
+        "title": "11 installs. *Help us find the next 10.*",
+        "sub": "3 of us use it every day.",
+        "notes": "Real numbers. We have *11 installs*. Three of us use it every day. [pause]\nWe want the next ten. [pause]\nSo tell us: *which agent would you run in here first?* Tap it on the page. [read the top bar]\nAnd if something would stop you, write it in the box. I’m reading them now. [read one question] [next]"
+      },
+      {
+        "type": "cards",
+        "name": "This deck is an artifact",
+        "time": 20,
+        "eyebrow": "One more thing · Artifacts",
+        "title": "This deck is an **artifact.**",
+        "sub": "When a page explains better than text, the agent makes one.",
+        "cards": [
+          {
+            "kicker": "artifacts/",
+            "title": "One file in your project",
+            "text": "Plain HTML. It opens in the Artifacts tab and reloads when the agent changes it."
+          },
+          {
+            "kicker": "No asking",
+            "title": "Made when it helps",
+            "text": "Diagrams, charts, reports, decks. A card in the chat opens it."
+          },
+          {
+            "kicker": "artifacts.arakun.dev",
+            "title": "Share by link",
+            "text": "One click gives a link anyone can open, no sign-in. Stop sharing ends it."
+          }
+        ],
+        "notes": "One more thing. [pause]\n*This deck is an artifact.* [pause]\nWhen a page explains better than text, the agent makes one. A diagram, a report, a deck.\nIt lives in your project. And *Share* gives you a link anyone can open.\nI'll share this one in the chat after the call. [next]",
+        "stage": "thanks"
+      },
+      {
+        "type": "flow",
+        "name": "How the vote worked",
+        "time": 20,
+        "eyebrow": "Behind the scenes · {votes} today",
+        "title": "How the vote worked.",
+        "nodes": [
+          {
+            "eyebrow": "Your phone",
+            "title": "The vote page",
+            "text": "Votes, reactions, the agent poll and your questions."
+          },
+          {
+            "eyebrow": "Cloudflare Worker",
+            "title": "One small API",
+            "text": "One Durable Object keeps one row per phone. Questions need my token."
+          },
+          {
+            "eyebrow": "This deck",
+            "title": "An artifact",
+            "text": "Asks the Worker every 2 s. Reactions fly up the side.",
+            "hot": true
+          }
+        ],
+        "note": "*PostHog* gets every vote as `demo_vote`. Arakun's PostHog tab shows them.",
+        "sub": "An agent in Arakun built the deck, the page and the Worker this morning.",
+        "notes": "And here is how the vote worked. [pause]\nYour phone talks to a small Cloudflare Worker. This deck asks it every two seconds.\nEvery vote also goes to *PostHog*. Your questions only reached my screen. [pause]\n*An agent in Arakun built all of it this morning*, from Karlo's slides. [next]"
+      },
+      {
+        "type": "link",
+        "name": "One link",
+        "time": 20,
+        "eyebrow": "One link · it’s in the chat",
+        "url": "https://arakun.dev",
+        "sub": "We have *5* GitHub stars.\nWe post the count when this call ends.",
+        "notes": "One link: *arakun.dev*. One line to install. [pause]\nRight now we have *5* GitHub stars. We’ll post the count when this call ends. [pause]\nThank you, Brittany. Thanks, everyone."
+      }
+    ]
+  }
+}

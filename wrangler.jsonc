@@ -1,22 +1,31 @@
 {
-  // The vote page (site/) and its small API (src/worker.js) with live counts in D1.
-  // For now it lives on Rik's domain, in the RIVI account that owns the zone.
-  "name": "arakun-demo-day",
-  "account_id": "11cac7608b348e25e8e8bd377ff3e2fa",
+  // The audience page, the deck and the overlay (site/), and their API (src/), with the
+  // talk's state in one Durable Object. Everything about the talk is in demo.config.json.
+  //
+  // Your own copy: change "name". There is no account id and no database to create:
+  // wrangler uses the account you are logged in to, or CLOUDFLARE_ACCOUNT_ID.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "arakun-demo",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // Without a route below, the demo is at <name>.<your account>.workers.dev.
+  "workers_dev": true,
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    // Every request goes through the Worker: it writes the config into the pages, and
+    // the deck is behind the presenter token.
+    "run_worker_first": true
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "arakun-demo-day",
-      "database_id": "d9cbb548-3318-4845-bffe-1ddfb5d91dac",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "routes": [{ "pattern": "arakun-demo.rikvisser.dev", "custom_domain": true }]
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "DemoRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DemoRoom"] }],
+  // "false" between talks: every page says there is no demo and the API refuses.
+  "vars": { "DEMO_OPEN": "true" }
+  // Your own domain: add one of these, then set DEMO_URL or let the scripts read it here.
+  //   "routes": [{ "pattern": "demo.example.com", "custom_domain": true }]
+  // Or a route, when another Worker already has a wildcard route on the zone (routes run
+  // before custom domains, and the more specific pattern wins):
+  //   "routes": [{ "pattern": "demo.example.com/*", "zone_name": "example.com" }]
 }

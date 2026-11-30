@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Overlay</title>
+<!-- The browser source for OBS (or any streaming tool): /overlay?key=…
+     Drawn on a 3840 x 2160 canvas and scaled to the source, so set the source to
+     3840 x 2160 or any 16:9 size. Everything is see-through except what the presenter
+     window turns on:
+     - the current slide, over the whole screen and above everything else ("Slides on stream", or O);
+     - the QR card, bottom right ("QR on stream", or Q);
+     - one question from the page, bottom left ("Show on stream" next to it, or by itself while auto is on);
+     - reactions from the page, rising up the right side, always.
+     The key comes from the presenter window's "Copy the overlay address". It is made from
+     the presenter token and opens only the slides (src/api.js).
+     Colors, fonts and the reactions come from demo.config.json. -->
+<script id="demo-config" type="application/json">null</script>
+<style>
+  :root { --bg: #0b0b0b; --text: #f2f2f2; --accent: #ffb547; --on-accent: #151515; --sans: "Geist"; --mono: "Geist Mono";
+          --muted: color-mix(in srgb, var(--text) 66%, var(--bg));
+          --line: color-mix(in srgb, var(--text) 14%, var(--bg));
+          --card: color-mix(in srgb, var(--bg) 88%, transparent);
+          --ease: cubic-bezier(.2, .8, .2, 1); }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  #canvas { position: fixed; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0;
+            font-family: var(--sans), system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  /* The slides cover everything else while they are on: cards and reactions wait underneath. */
+  #slides { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; border: 0; opacity: 0;
+            transition: opacity .35s var(--ease); pointer-events: none; }
+  body.on #slides { opacity: 1; }
+
+  /* Cards slide in from their edge and out again. */
+  .card { position: absolute; bottom: 120px; background: var(--card); border: 2px solid var(--line); border-radius: 32px;
+          box-sizing: border-box; opacity: 0; transition: opacity .45s var(--ease), transform .55s var(--ease); }
+  .eyebrow { font: 500 34px var(--mono), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  #question { left: 120px; width: 1900px; padding: 56px 64px 64px; transform: translateX(-140px); border-color: var(--accent); }
+  #question.show { opacity: 1; transform: none; }
+  #question .eyebrow { color: var(--accent); }
+  #question p { margin: 24px 0 0; font-size: 76px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+
+  #qr { right: 120px; display: flex; align-items: center; gap: 56px; padding: 48px 64px 48px 48px; transform: translateX(140px); }
+  #qr.show { opacity: 1; transform: none; }
+  #qr .code { width: 420px; height: 420px; padding: 24px; box-sizing: border-box; background: #fff; border-radius: 24px; }
+  #qr .url { margin-top: 18px; font: 500 72px var(--mono), monospace; letter-spacing: -.01em; max-width: 1500px; overflow-wrap: anywhere; }
+  #qr .what { margin-top: 14px; font-size: 48px; color: var(--muted); }
+
+  /* Reactions rise up the right side. */
+  #reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .rx { position: absolute; bottom: -180px; width: 150px; height: 150px; border-radius: 50%; background: var(--card);
+        border: 3px solid var(--accent); display: grid; place-items: center; animation: rx 3.6s var(--ease) forwards; }
+  .rx svg { width: 84px; height: 84px; fill: var(--accent); }
+  .rx img { width: 96px; height: 96px; }
+  @keyframes rx {
+    0% { transform: translate(0, 0) scale(.6) rotate(0); opacity: 0; }
+    12% { transform: translate(0, -180px) scale(1.05) rotate(var(--tilt)); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translate(var(--dx), -1300px) scale(1) rotate(calc(var(--tilt) * -1)); opacity: 0; }
+  }
+
+  #missing { position: absolute; left: 120px; top: 120px; margin: 0; padding: 48px 64px; border-radius: 32px; background: var(--card); font: 600 64px var(--sans), sans-serif; }
+  @media (prefers-reduced-motion: reduce) {
+    #slides, .card { transition: none; }
+    .rx { animation-duration: .01s; }
+  }
+</style>
+<script>
+  // Runs before the first paint, so the deck never shows in another brand's colors.
+  function applyBrand(brand) {
+    const root = document.documentElement.style, c = brand.colors;
+    root.setProperty('--bg', c.background);
+    root.setProperty('--text', c.text);
+    root.setProperty('--accent', c.accent);
+    root.setProperty('--on-accent', c.onAccent);
+    root.setProperty('--sans', '"' + brand.fonts.sans + '"');
+    root.setProperty('--mono', '"' + brand.fonts.mono + '"');
+    const [r, g, b] = [1, 3, 5].map(i => parseInt((c.background.length === 4 ? c.background.replace(/[0-9a-f]/gi, x => x + x) : c.background).slice(i, i + 2), 16));
+    root.colorScheme = r * 299 + g * 587 + b * 114 > 128000 ? 'light' : 'dark';
+    if (brand.fonts.stylesheet) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = brand.fonts.stylesheet;
+      document.head.appendChild(link);
+    }
+  }
+  var CONFIG = JSON.parse(document.getElementById('demo-config').textContent);
+  if (CONFIG) applyBrand(CONFIG.brand);
+</script>
+</head>
+<body>
+<div id="canvas">
+  <div id="reactions" aria-hidden="true"></div>
+  <div class="card" id="question" aria-live="polite">
+    <div class="eyebrow">Question from the audience</div>
+    <p id="question-text"></p>
+  </div>
+  <div class="card" id="qr">
+    <img class="code" id="qr-code" alt="">
+    <div>
+      <div class="eyebrow" id="qr-what"></div>
+      <div class="url" id="qr-url"></div>
+      <div class="what">Open it on your phone.</div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  // Fit the 3840 x 2160 canvas to the source, whatever size OBS gives it.
+  const fit = () => { canvas.style.transform = 'scale(' + Math.min(innerWidth / 3840, innerHeight / 2160) + ')'; };
+  addEventListener('resize', fit); fit();
+
+  const message = text => { const p = document.createElement('p'); p.id = 'missing'; p.textContent = text; canvas.replaceChildren(p); };
+  if (!CONFIG) { message('This page needs its Worker. Run ./scripts/dev.sh.'); return; }
+  const key = new URLSearchParams(location.search).get('key');
+  if (!key) { message('Add ?key= to this address. Copy it from the presenter window: “Copy the overlay address”.'); return; }
+
+  const { brand, polls, reactions, questions } = CONFIG;
+  document.getElementById('qr-code').src = '/qr.svg';
+  document.getElementById('qr-code').alt = 'QR code for ' + location.host;
+  document.getElementById('qr-url').textContent = location.host;
+  // Says what the page offers, from what this demo has.
+  document.getElementById('qr-what').textContent = ['Vote', reactions.length && 'react', questions && 'ask'].filter(Boolean).join(', ');
+
+  const frame = document.createElement('iframe');
+  frame.id = 'slides';
+  frame.title = 'Slides';
+  frame.src = '/deck?embed&key=' + encodeURIComponent(key);
+  canvas.append(frame);
+
+  let state = { on: false, slide: 0, qr: false, question: null };
+  // The deck listens for this and moves to the slide without its own controls.
+  const sendSlide = () => frame.contentWindow && frame.contentWindow.postMessage({ type: 'demo-deck', slide: state.slide }, location.origin);
+  frame.addEventListener('load', sendSlide);
+
+  // The question card shows the question the presenter pinned; otherwise, while auto is on,
+  // each new question from the page for 10 seconds, one after the other.
+  const questionCard = document.getElementById('question');
+  const questionText = document.getElementById('question-text');
+  const queue = [];
+  let shown = null;        // { id, text } on the card now
+  let shownUntil = 0;      // when an auto question leaves the card
+  const AUTO_MS = 10000;
+
+  function show(q) {
+    if (shown && q && shown.id === q.id) return;
+    const swap = Boolean(shown);
+    questionCard.classList.remove('show');
+    shown = q;
+    if (!q) return;
+    // Slide the old one out first, then the new one in.
+    setTimeout(() => { if (shown === q) { questionText.textContent = q.text; questionCard.classList.add('show'); } }, swap ? 450 : 0);
+  }
+
+  function tickQuestions() {
+    if (state.question) { show(state.question); return; }  // pinned wins
+    if (shown && Date.now() < shownUntil && !shown.pinned) return;
+    const next = queue.shift();
+    if (next) { shownUntil = Date.now() + AUTO_MS; show(next); }
+    else if (shown) show(null);
+  }
+
+  function apply(next) {
+    if (next.slide !== state.slide) { state = next; sendSlide(); }
+    // A pinned question was taken off: let the queue continue at once.
+    if (state.question && !next.question) shownUntil = 0;
+    state = next;
+    if (state.question) state.question.pinned = true;
+    // Boolean(): toggle() with undefined flips the class on every poll, which flashes in OBS.
+    document.body.classList.toggle('on', Boolean(state.on));
+    document.getElementById('qr').classList.toggle('show', Boolean(state.qr));
+    tickQuestions();
+  }
+
+  // Twice a second, so a toggle shows on stream within half a second.
+  async function pollOverlay() {
+    try {
+      const r = await fetch('/api/overlay', { cache: 'no-store' });
+      if (r.ok) apply(await r.json());
+    } catch (e) { /* keep what we had; try again */ }
+  }
+  pollOverlay();
+  setInterval(pollOverlay, 500);
+  setInterval(tickQuestions, 500);
+
+  // Reactions as icon bubbles rising up the right side.
+  const PATHS = {
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    thumb: 'M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 16.9 20H7z',
+    spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',
+    arrow: 'M4 11h11.2l-4-4L13 5l7 7-7 7-1.8-2 4-4H4z',
+    bolt: 'M13 3 5 13h6l-1 8 8-10h-6l1-8z',
+    smile: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.2 13.5h7.6a3.9 3.9 0 0 1-7.6 0z',
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  function picture(kind) {
+    const r = reactions.find(x => x.id === kind);
+    if (r && r.icon === 'logo') { const img = document.createElement('img'); img.src = brand.logo; img.alt = ''; return img; }
+    const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    path.setAttribute('d', PATHS[r && r.icon] || PATHS.heart);
+    svg.append(path);
+    return svg;
+  }
+  const layer = document.getElementById('reactions');
+  function bubble(kind, i) {
+    setTimeout(() => {
+      if (layer.childElementCount > 40) return;
+      const el = document.createElement('div');
+      el.className = 'rx';
+      el.append(picture(kind));
+      el.style.left = (3040 + Math.random() * 420) + 'px';
+      el.style.setProperty('--dx', (Math.random() * 220 - 110) + 'px');
+      el.style.setProperty('--tilt', (Math.random() * 30 - 15) + 'deg');
+      // Start above the QR card while it is up, so they never cross it.
+      el.style.bottom = state.qr ? '760px' : '-180px';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3700);
+    }, i * 120);
+  }
+
+  // The feed: the first answer only says where the lists end; later ones bring what is new.
+  let rSince = -1, qSince = -1;
+  async function pollFeed() {
+    try {
+      const q = rSince < 0 ? '' : '?r=' + rSince + '&q=' + qSince;
+      const r = await fetch('/api/feed' + q, { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      (data.reactions || []).slice(-30).forEach((x, i) => bubble(x.kind, i));
+      (data.questions || []).forEach(x => queue.push(x));
+      rSince = data.lastReaction || 0;
+      qSince = data.lastQuestion || 0;
+    } catch (e) { /* try again next round */ }
+  }
+  pollFeed();
+  setInterval(pollFeed, 1000);
+})();
+</script>
+</body>
+</html>

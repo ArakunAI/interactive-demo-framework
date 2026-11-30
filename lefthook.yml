@@ -1,0 +1,15 @@
+# Git hooks that run the quick checks CI runs. Turn them on once with
+# `lefthook install`; see "Git hooks" in CONTRIBUTING.md. Skip them for one
+# command with `LEFTHOOK=0 git commit ...`. Personal changes go in
+# lefthook-local.yml; don't commit it.
+
+pre-commit:
+  jobs:
+    # Validates demo.config.json and runs the tests, on the working tree.
+    - name: check
+      run: ./scripts/check.sh
+
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: tools/conventional-commits.sh message {1}

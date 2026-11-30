@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a feature or an improvement to Arakun Demo.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What did you want to do with your talk or your audience, and what got in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What you would like the phone page, the deck or demo.config.json to do. Mockups or examples from other tools help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: How you work around it today, or other approaches you considered.

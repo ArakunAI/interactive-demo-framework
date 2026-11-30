@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="robots" content="noindex">
+<title>No demo at the moment</title>
+<link rel="icon" href="data:,">
+<!-- What every page shows between talks, while DEMO_OPEN in wrangler.jsonc is "false".
+     Its words are "closed" in demo.config.json. It loads no web font, so a visit between
+     talks makes no request to another site. -->
+<script id="demo-config" type="application/json">null</script>
+<style>
+  :root { --bg: #0b0b0b; --text: #f2f2f2; --accent: #ffb547; }
+  * { box-sizing: border-box; margin: 0; }
+  body { display: grid; place-content: center; gap: 12px; min-height: 100vh; padding: 24px; text-align: center;
+         font-family: system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--text); background: var(--bg); }
+  h1 { font-size: clamp(28px, 7vw, 40px); font-weight: 600; letter-spacing: -.03em; }
+  p { font-size: 17px; line-height: 1.5; color: color-mix(in srgb, var(--text) 66%, var(--bg)); }
+  a { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<h1 id="title">No demo at the moment</h1>
+<p id="lede">Come back during the next talk.</p>
+<script>
+(() => {
+  const config = JSON.parse(document.getElementById('demo-config').textContent);
+  if (!config) return;
+  const root = document.documentElement.style, c = config.brand.colors;
+  root.setProperty('--bg', c.background); root.setProperty('--text', c.text); root.setProperty('--accent', c.accent);
+  document.getElementById('title').textContent = config.closed.title;
+  const lede = document.getElementById('lede');
+  lede.textContent = config.closed.lede;
+  // The brand's address in the sentence becomes a link to it.
+  const url = config.brand.url, shown = url.replace(/^https?:\/\/|\/$/g, '');
+  if (url && lede.textContent.includes(shown)) {
+    const [before, after] = lede.textContent.split(shown);
+    const a = document.createElement('a'); a.href = url; a.textContent = shown;
+    lede.replaceChildren(before, a, after);
+  }
+})();
+</script>
+</body>
+</html>
