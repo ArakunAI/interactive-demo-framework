@@ -204,6 +204,11 @@
   #p-side button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   #p-side .eyebrow { margin-top: 6px; }
   .p-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .p-stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #p-side .p-stages button { padding: 8px 4px; font-size: 13px; }
+  #p-side .p-stages button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+  .p-follow { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .p-follow input { accent-color: #ffb547; width: 16px; height: 16px; }
   .p-mono { font: 400 14px "Geist Mono", monospace; color: var(--muted); line-height: 1.55; }
   #p-questions { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
   #p-questions .q { padding: 10px 12px; border-radius: 8px; background: #151515; border: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
@@ -397,7 +402,7 @@ Now it’s your turn. [next]">
   <section class="slide" data-name="Vote" data-live data-time="160" data-notes="Open the link in the chat, or scan the code. [pause]
 One question: *which one hurts most with your agents today?* [wait 20 s, read the bars out loud]
 After you vote, you can react. Your reactions fly across this screen. [pause]
-OK. *Number N* is winning. Let me show you. [switch to Arakun]
+OK. *Number N* is winning. [press Close vote] Let me show you. [switch to Arakun]
 — 1 · “I’m not watching any of them. This one needs me. The island told me.”
 — 2 · “Same file, three agents. Each one has its own copy. Nobody breaks anybody.”
 — 3 · “I’m walking away.” [stand up] “My phone asks. I tap allow.”
@@ -416,8 +421,8 @@ OK. *Number N* is winning. Let me show you. [switch to Arakun]
           </div>
         </div>
         <div class="a" style="text-align:center">
-          <img class="qr" src="https://arakun-demo.rikvisser.dev/qr.svg" alt="QR code for arakun-demo.rikvisser.dev" style="width:240px;height:240px;padding:10px">
-          <div class="mono" style="margin-top:18px;font-size:24px;line-height:1.25">arakun-demo<span class="amber">.</span><br>rikvisser.dev</div>
+          <img class="qr" src="https://arakun-demo.rikvisser.dev/qr-demo-day.svg" alt="QR code for arakun.dev/demo-day" style="width:240px;height:240px;padding:10px">
+          <div class="mono" style="margin-top:18px;font-size:22px;line-height:1.25">arakun.dev<span class="amber">/demo-day</span></div>
           <div class="tally live-dot"><span class="dot"></span><b class="total">0</b> <span class="votes-word">votes</span> so far</div>
         </div>
       </div>
@@ -429,7 +434,7 @@ OK. *Number N* is winning. Let me show you. [switch to Arakun]
   <section class="slide" data-name="You picked #N" data-winner data-live data-time="15" data-notes="You picked *#N*. [pause]
 That’s what you just saw. [next]">
     <div class="pad">
-      <div class="eyebrow a live-dot"><span class="dot"></span>You voted · live from arakun-demo.rikvisser.dev · <span class="total">0</span> <span class="votes-word">votes</span></div>
+      <div class="eyebrow a live-dot"><span class="dot"></span>You voted · live from arakun.dev/demo-day · <span class="total">0</span> <span class="votes-word">votes</span></div>
       <div class="title a" style="margin-top:16px;font-size:112px;letter-spacing:-.05em;line-height:1">You picked <span class="amber" id="winner">…</span></div>
       <div class="title a" id="winner-line" style="margin-top:20px;font-size:40px">That’s what you just saw.</div>
       <div class="a" style="margin-top:36px;max-width:820px">
@@ -546,6 +551,15 @@ Thank you, Brittany. Thanks, everyone.">
   <div id="p-next"></div>
   <div id="p-side">
     <div class="p-row"><button id="p-prev">← Back</button><button id="p-nextb">Next →</button><button id="p-reset">Restart clock</button></div>
+    <div class="eyebrow">Audience page · arakun.dev/demo-day · <span id="p-stage-now">…</span></div>
+    <div class="p-stages" role="group" aria-label="What the audience page shows">
+      <button data-stage="intro" aria-pressed="false" title="Before the vote">Intro</button>
+      <button data-stage="vote" aria-pressed="false" title="The vote is open">Vote</button>
+      <button data-stage="demo" aria-pressed="false" title="Close the vote; the page shows the winner and reactions">Close vote</button>
+      <button data-stage="agents" aria-pressed="false" title="The agent poll and questions">Agents</button>
+      <button data-stage="thanks" aria-pressed="false" title="Install line and thanks">Thanks</button>
+    </div>
+    <label class="p-follow"><input type="checkbox" id="p-follow" checked> The page follows the slides</label>
     <div class="eyebrow">Live votes</div>
     <div id="p-live" class="p-mono">Waiting for the vote page…</div>
     <div class="eyebrow">Agents</div>
@@ -656,6 +670,11 @@ Thank you, Brittany. Thanks, everyone.">
       row.classList.toggle('top', n > 0 && n === agentTop);
     });
 
+    if (isPresenter && data.stage) {
+      if (!followedOnce) { followedOnce = true; setTimeout(() => followSlides(), 0); }
+      document.getElementById('p-stage-now').textContent = data.stage;
+      document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === data.stage)));
+    }
     if (isPresenter) {
       document.getElementById('p-live').textContent = data.total + (data.total === 1 ? ' vote · ' : ' votes · ') +
         [1, 2, 3, 4].map(k => '#' + k + ' ' + data.counts[k]).join(' · ') + (override ? ' · winner set by hand: #' + override : '');
@@ -721,6 +740,7 @@ Thank you, Brittany. Thanks, everyone.">
     document.querySelector('#progress i').style.width = ((idx + 1) / total * 100) + '%';
     try { history.replaceState(null, '', (isPresenter ? '?presenter' : location.search) + '#' + (idx + 1)); } catch (e) {}
     renderPresenter();
+    followSlides();
     if (broadcast && channel) channel.postMessage({ idx });
   }
 
@@ -741,6 +761,8 @@ Thank you, Brittany. Thanks, everyone.">
   const planTotal = planStart(total);
   const clock = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s)) % 60).padStart(2, '0');
   let slideStart = Date.now();
+  let followSlides = () => {};
+  let followedOnce = false;
 
   // "#N" and "Number N" in the script become the live leader, or the winner you picked.
   function withLeader(text) {
@@ -840,6 +862,50 @@ Thank you, Brittany. Thanks, everyone.">
       else if (e.key === '-' || e.key === '_') size = setSize(size - 2);
     });
 
+    // The audience page follows the slides: the story, the vote, the demo, the agent poll, thanks.
+    // Slide 14 opens the vote; "Close vote" (or slide 15) closes it before the live demo.
+    const stageFor = i => i <= 12 ? 'intro' : i === 13 ? 'vote' : i === 14 ? 'demo' : i === 15 ? 'agents' : 'thanks';
+    const follow = document.getElementById('p-follow');
+    try { follow.checked = localStorage.getItem('deck-follow') !== 'off'; } catch (e) {}
+    follow.onchange = () => { try { localStorage.setItem('deck-follow', follow.checked ? 'on' : 'off'); } catch (e) {} };
+    let sentStage = null;
+    async function sendStage(stage) {
+      let token = localStorage.getItem('deck-reset-token');
+      if (!token) {
+        token = (prompt('Reset token (from ~/.config/arakun-demo-day/reset-token):') || '').trim();
+        if (!token) return;
+      }
+      sentStage = stage;
+      document.getElementById('p-stage-now').textContent = stage + ' (sending…)';
+      try {
+        const r = await fetch(BASE + '/stage', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage }),
+        });
+        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); document.getElementById('p-stage-now').textContent = 'wrong token'; sentStage = null; return; }
+        if (!r.ok) throw new Error(r.status);
+        localStorage.setItem('deck-reset-token', token);
+        renderLive(await r.json());
+      } catch (e) {
+        sentStage = null;
+        document.getElementById('p-stage-now').textContent = 'not sent (' + e.message + ')';
+      }
+    }
+    document.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => {
+      // Picking a stage by hand stops the page from following the slides until you tick it again,
+      // except for Close vote, which is part of the plan on slide 14.
+      if (b.dataset.stage !== 'demo') { follow.checked = false; follow.onchange(); }
+      sendStage(b.dataset.stage);
+    });
+    // Waits for the live stage, so opening this window mid-talk changes nothing by itself.
+    followSlides = () => {
+      if (!follow.checked || !live) return;
+      const want = stageFor(idx), now = sentStage || live.stage;
+      // On slide 14 after Close vote, stay closed.
+      if (want === now || (idx === 13 && now === 'demo')) return;
+      sendStage(want);
+    };
+
     // Questions from the page. Only the presenter reads them, with the reset token.
     let lastQ = 0, qTimer = null;
     async function loadQuestions(token) {
@@ -890,6 +956,7 @@ Thank you, Brittany. Thanks, everyone.">
         localStorage.setItem('deck-reset-token', token);
         setWinner(0);
         rxCount = 0; rxSince = -1;
+        sentStage = null; // a reset puts the page back on intro
         document.getElementById('p-rx').textContent = 'None yet.';
         renderLive(await r.json());
         startQuestions(token);

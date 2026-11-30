@@ -2,3 +2,5 @@
 node_modules/
 .dev.vars
 .env*
+# Copied in by scripts/deploy.sh.
+site/deck/

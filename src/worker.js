@@ -2,7 +2,8 @@
 // only /api/* reaches this code (see run_worker_first in wrangler.jsonc).
 //
 // Public:   POST /api/vote, /api/agent, /api/react, /api/ask   GET /api/results
-// Presenter (Authorization: Bearer RESET_TOKEN):   GET /api/questions   POST /api/reset
+// Presenter (Authorization: Bearer RESET_TOKEN):   GET /api/questions   POST /api/reset, /api/stage
+// Password (DECK_PASSWORD, any user name):   /deck/ — the slides and the presenter window
 
 const CORS = {
   // The slides run from a local file, so any origin may read the results.
@@ -14,6 +15,8 @@ const CORS = {
 // A shared network (an office, a phone carrier) can hold several voters,
 // but more than this from one address is someone pressing the button in a loop.
 const MAX_VOTERS_PER_IP = 6;
+// What the audience page shows. The presenter window moves between them.
+const STAGES = ['intro', 'vote', 'demo', 'agents', 'thanks'];
 const AGENTS = ['claude', 'codex', 'cursor', 'opencode', 'droid', 'other'];
 const REACTIONS = ['need', 'wow', 'more'];
 const REACTION_GAP_MS = 1500;
@@ -36,9 +39,10 @@ async function body(request) {
 
 // since: the last reaction id the caller has seen, or -1 when it hasn't seen any yet.
 async function results(env, since = -1) {
-  const [votes, meta, agents, reactions] = await env.DB.batch([
+  const [votes, meta, stage, agents, reactions] = await env.DB.batch([
     env.DB.prepare('SELECT option, COUNT(*) AS n FROM votes GROUP BY option'),
     env.DB.prepare("SELECT value FROM meta WHERE key = 'round'"),
+    env.DB.prepare("SELECT value FROM meta WHERE key = 'stage'"),
     env.DB.prepare('SELECT agent, COUNT(*) AS n FROM agent_votes GROUP BY agent'),
     // New reactions since the last poll. The first poll only learns where the list ends.
     since >= 0
@@ -61,6 +65,7 @@ async function results(env, since = -1) {
   return {
     counts, total, leaders,
     round: meta.results[0] ? meta.results[0].value : 1,
+    stage: STAGES[stage.results[0] ? stage.results[0].value : 1] || 'vote',
     agents: agentCounts, agentTotal,
     reactions: recent, lastReaction,
   };
@@ -75,6 +80,8 @@ async function vote(request, env) {
   const b = await body(request);
   const option = b && Number(b.option);
   if (!b || ![1, 2, 3, 4].includes(option)) return bad('Send a voter id and an option from 1 to 4.');
+  const stage = await env.DB.prepare("SELECT value FROM meta WHERE key = 'stage'").first();
+  if (stage && STAGES[stage.value] !== 'vote') return json({ error: 'Voting is closed.' }, 409);
 
   // Store a hash, not the address itself.
   const ipHash = await sha256('demo-day:' + (request.headers.get('CF-Connecting-IP') || ''));
@@ -150,6 +157,15 @@ async function questions(request, env) {
   return json({ questions: rows });
 }
 
+async function setStage(request, env) {
+  if (!isPresenter(request, env)) return json({ error: 'Wrong token.' }, 401);
+  const b = await request.json().catch(() => null);
+  const i = b ? STAGES.indexOf(b.stage) : -1;
+  if (i < 0) return bad('Send a stage: ' + STAGES.join(', ') + '.');
+  await env.DB.prepare("INSERT INTO meta (key, value) VALUES ('stage', ?1) ON CONFLICT (key) DO UPDATE SET value = ?1").bind(i).run();
+  return json(await results(env));
+}
+
 async function reset(request, env) {
   if (!isPresenter(request, env)) return json({ error: 'Wrong reset token.' }, 401);
   await env.DB.batch([
@@ -158,13 +174,42 @@ async function reset(request, env) {
     env.DB.prepare('DELETE FROM reactions'),
     env.DB.prepare('DELETE FROM questions'),
     env.DB.prepare("UPDATE meta SET value = value + 1 WHERE key = 'round'"),
+    env.DB.prepare("UPDATE meta SET value = 0 WHERE key = 'stage'"),
   ]);
   return json(await results(env));
+}
+
+// The deck has the script and the presenter tools, so it sits behind a password.
+// The browser asks once and sends it again for the presenter window.
+function deckAllowed(request, env) {
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Basic ')) return false;
+  let decoded = '';
+  try { decoded = atob(header.slice(6)); } catch (e) { return false; }
+  const password = decoded.slice(decoded.indexOf(':') + 1);
+  return sameToken(password, env.DECK_PASSWORD);
+}
+
+async function deck(request, env, url) {
+  if (!env.DECK_PASSWORD) return new Response('The deck has no password set.', { status: 503 });
+  if (!deckAllowed(request, env)) {
+    return new Response('Password needed.', {
+      status: 401,
+      headers: { 'WWW-Authenticate': 'Basic realm="Arakun demo deck", charset="UTF-8"', 'Cache-Control': 'no-store' },
+    });
+  }
+  if (url.pathname === '/deck') return Response.redirect(url.origin + '/deck/' + url.search + url.hash, 301);
+  const res = await env.ASSETS.fetch(request);
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-store');
+  headers.set('X-Robots-Tag', 'noindex');
+  return new Response(res.body, { status: res.status, headers });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/deck' || url.pathname.startsWith('/deck/')) return deck(request, env, url);
     const route = request.method + ' ' + url.pathname;
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     switch (route) {
@@ -178,6 +223,7 @@ export default {
       case 'POST /api/ask': return ask(request, env);
       case 'GET /api/questions': return questions(request, env);
       case 'POST /api/reset': return reset(request, env);
+      case 'POST /api/stage': return setStage(request, env);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
