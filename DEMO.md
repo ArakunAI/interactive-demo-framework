@@ -1,14 +1,17 @@
 # Run of show
 
 PostHog Community Demo Day, Mon Nov 30, 12:00 Chicago time, on PostHog's Discord.
-Arakun goes first. About 5 minutes.
+Arakun goes first. The script is planned at 6:28; Brittany's limit is 10 minutes.
 
 ## Before you share your screen
 
 - [ ] Open this repo as a project in Arakun.
 - [ ] Turn on Redacted mode. Turn off system notifications.
 - [ ] Open `slides/index.html` in Chrome. Press **P** for the presenter window, then **H**
-      to hide the control bar. Share only the slides window.
+      to hide the control bar. Share only the slides window. Keep the presenter window on
+      your other screen: it is your script.
+- [ ] In the presenter window, click **Show questions** and paste the token from
+      `~/.config/arakun-demo-day/reset-token`. It remembers it.
 - [ ] The vote page is live at https://arakun-demo.rikvisser.dev, and the link is in the chat.
 - [ ] The phone is paired and the screen is readable on camera.
 - [ ] Save `POSTHOG_PERSONAL_API_KEY` in Arakun's secret card once, before the call, so the
@@ -17,17 +20,33 @@ Arakun goes first. About 5 minutes.
 - [ ] Reset the votes right before you go on: **Reset votes** in the presenter window, or
       `./scripts/reset-votes.sh`.
 - [ ] Open slide 14 and check the dot is amber. Grey means the slides can't reach the vote API.
+- [ ] Press **Restart clock** in the presenter window when Brittany hands over.
 
 ## Order
 
-| Slide | What happens |
-| --- | --- |
-| 01–13 | The story. Karlo's month, in numbers. |
-| 14 | Vote. Give it 30 seconds. |
-| — | Switch to Arakun. Show the demo that won (below). About 90 seconds. |
-| 15 | The winner and the percentages fill in by themselves. Press 1–4 to override, 0 for live. |
-| 16 | 11 installs. Ask the feedback question. |
-| 17 | arakun.dev, the stars. Thank Brittany. |
+| Slide | Plan | What happens |
+| --- | --- | --- |
+| 01–13 | 2:28 | The story. Karlo's month, in numbers. |
+| 14 | 2:40 | Vote (about 20 s), then switch to Arakun and show the demo that leads. |
+| 15 | 0:15 | The winner and the percentages fill in by themselves. Press 1–4 to override, 0 for live. |
+| 16 | 0:45 | 11 installs. The agent poll fills in live. Read one question from the page. |
+| 17 | 0:20 | arakun.dev, the stars. Thank Brittany. |
+
+## What the audience can do
+
+After they vote, the page opens three more things:
+
+- **React:** "I need this", "Wow", "Show me more". Each one rises up the right side of
+  whatever slide is on screen. One per phone every 1.5 seconds.
+- **Which agent first:** Claude Code, Codex, Cursor, OpenCode, Droid, Other. Live bars on slide 16.
+- **Ask Rik:** questions go only to the presenter window, never to the shared slides.
+
+## The presenter window
+
+Your script, big. *Amber words* are the ones to stress; boxes like `PAUSE` and
+`SWITCH TO ARAKUN` are cues, not words to say. "Number N" and "#N" fill in with the
+live leader. At the top: time on this slide against its plan, the total, and whether
+you are ahead or behind. **+** and **−** change the text size.
 
 Slide 14 shows the votes coming in live. Switch to the demo that leads when you're ready.
 The same votes also go to PostHog as `demo_vote`: show them in Arakun's PostHog tab
@@ -54,7 +73,7 @@ Open three panes side by side (Ctrl+D twice). Give each pane a session in its ow
 environment, and paste one prompt in each. All three edit `site/index.html`.
 
 1. `After someone votes, show a short thank-you animation in amber.`
-2. `Add a copy button next to the install command in the footer.`
+2. `Add a light mode that follows the phone's system setting.`
 3. `Add a line under the title: "Results at the end of the demo."`
 
 Say: "Same file, three agents. Each one has its own copy of the repo, so none of them

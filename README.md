@@ -6,7 +6,7 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 | --- | --- |
 | `slides/index.html` | The presentation. Open it in Chrome. |
 | `site/index.html` | The vote page the audience opens. It shows live results after you vote and sends `demo_vote` to PostHog. The agents edit it live. |
-| `src/worker.js` | The vote API: `POST /api/vote`, `GET /api/results`. Counts live in D1, one row per voter. |
+| `src/worker.js` | The audience API: votes, the agent poll, reactions and questions, in D1. Questions and reset need the token. |
 | `migrations/` | The D1 table. |
 | `scripts/results.sh` | Prints the vote counts. Needs `POSTHOG_PERSONAL_API_KEY`. |
 | `scripts/reset-votes.sh` | Deletes every vote and starts a new round. Needs the reset token. |
@@ -20,7 +20,8 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 | --- | --- |
 | → / Space / ← | Next, previous |
 | H | Hide or show the control bar |
-| P | Presenter window with notes and a clock. It stays on the same slide as the main window. |
+| P | Presenter window: the script as a teleprompter, slide and total timers, live votes, agents, reactions and questions. It stays on the same slide as the main window. |
+| + / − (presenter) | Script text size |
 | F | Full screen |
 | 1–4 on slide 15 | Pick the winner by hand. 0 goes back to the live result. |
 

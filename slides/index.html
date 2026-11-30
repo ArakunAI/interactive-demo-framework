@@ -122,17 +122,63 @@
   .res .p { font: 400 22px "Geist Mono", monospace; color: var(--muted); text-align: right; }
   .live-off .dot { background: var(--faint); animation: none; }
 
-  /* Presenter view (opened with P in a second window). */
+  /* Reactions from the vote page rise up the right side of every slide. */
+  #reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .rx { position: absolute; bottom: -48px; padding: 9px 16px; border-radius: 8px; background: rgba(21, 21, 21, .92);
+        border: 1px solid var(--amber); color: var(--amber); font: 600 20px "Geist", sans-serif; white-space: nowrap;
+        animation: rx 3.4s var(--ease) forwards; }
+  @keyframes rx {
+    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
+    12% { transform: translate(0, -70px) scale(1); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translate(var(--dx), -460px) scale(1); opacity: 0; }
+  }
+
+  /* The agent poll on slide 16. */
+  .agents { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; row-gap: 14px; }
+  .ag { display: grid; grid-template-columns: 160px 1fr 48px; gap: 16px; align-items: center; font-size: 22px; font-weight: 500; }
+  .ag .track { height: 12px; border-radius: 6px; background: #1a1a1a; overflow: hidden; }
+  .ag .track i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--faint); transition: width 1s var(--ease); }
+  .ag.top .track i { background: var(--amber); }
+  .ag.top .nm, .ag.top .v { color: var(--amber); }
+  .ag .v { font: 400 22px "Geist Mono", monospace; color: var(--muted); text-align: right; }
+
+  /* Presenter view (P): a teleprompter for the script, the clocks, and what the audience sends. */
   body.presenter { overflow: auto; }
   #presenter { display: none; }
   body.presenter #viewport, body.presenter #bar, body.presenter #handle { display: none; }
-  body.presenter #presenter { display: grid; grid-template-columns: 1fr 360px; gap: 32px; padding: 32px; min-height: 100%; }
-  #p-notes { font-size: 26px; line-height: 1.45; white-space: pre-line; }
-  #p-notes em { color: var(--amber); font-style: normal; }
-  #p-side { display: flex; flex-direction: column; gap: 20px; }
-  #p-clock { font: 500 56px "Geist Mono", monospace; }
-  #p-next { color: var(--muted); font-size: 18px; }
-  #p-side button { font: 500 16px "Geist", sans-serif; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #151515; color: var(--text); cursor: pointer; }
+  body.presenter #presenter { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr auto; gap: 20px 40px;
+                              padding: 20px 32px 24px; min-height: 100vh; }
+  #p-top { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 36px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  #p-title { flex: 1; font: 500 15px "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .p-stat small { display: block; font: 500 11px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .p-stat b { font: 500 30px "Geist Mono", monospace; }
+  .p-stat .of { font: 400 16px "Geist Mono", monospace; color: var(--faint); }
+  #p-slide-bar { margin-top: 6px; width: 180px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  #p-slide-bar i { display: block; height: 100%; width: 0; background: var(--muted); transition: width .5s linear; }
+  #p-slide-bar.over i { background: var(--amber); }
+  #p-pace.behind { color: var(--amber); }
+  #p-notes { font-size: var(--p-size, 34px); line-height: 1.5; max-width: 36em; padding-top: 8px; }
+  #p-notes .ln + .ln { margin-top: .35em; }
+  #p-notes em { color: var(--amber); font-style: normal; font-weight: 600; }
+  #p-notes .cue { display: inline-block; margin: 0 .15em; padding: .1em .5em; border: 1px solid var(--line); border-radius: 4px;
+                  font: 500 .45em "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); vertical-align: .35em; }
+  #p-notes .alt { font-size: .7em; color: var(--muted); padding-left: 1em; border-left: 2px solid var(--line); }
+  #p-notes .alt b { color: var(--text); font-weight: 600; }
+  #p-next { grid-column: 1; padding-top: 14px; border-top: 1px solid var(--line); font-size: 18px; color: var(--faint); line-height: 1.5; }
+  #p-next b { color: var(--muted); font-weight: 500; }
+  #p-side { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  #p-side button { font: 500 15px "Geist", sans-serif; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #151515;
+                   color: var(--text); cursor: pointer; }
+  #p-side button:hover { border-color: var(--faint); }
+  #p-side button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  #p-side .eyebrow { margin-top: 6px; }
+  .p-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .p-mono { font: 400 14px "Geist Mono", monospace; color: var(--muted); line-height: 1.55; }
+  #p-questions { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
+  #p-questions .q { padding: 10px 12px; border-radius: 8px; background: #151515; border: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
+  #p-questions .q.new { border-color: var(--amber); }
+  #p-questions .q small { display: block; margin-top: 4px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
 
   @media (prefers-reduced-motion: reduce) {
     .a, .mark::after, .wall, .slide { transition: none !important; }
@@ -145,9 +191,10 @@
 <div id="viewport"><div id="stage">
 
   <!-- 01 -->
-  <section class="slide" data-name="We" data-notes="Open in Brittany's format. Don't introduce yourself: the host did.
-<em>“We're building Arakun for people who hand their workday to coding agents. Because watching them became the job.”</em>
-Karlo is out sick today, so you'll get me. Dani is in the chat.">
+  <section class="slide" data-name="We" data-time="20" data-notes="Hi everyone. Karlo is home sick today, so you get me. I’m Rik. [pause]
+*We’re building Arakun for people who hand their workday to coding agents.*
+Because watching them became the job. [pause]
+Arakun puts every agent in one window, and tells you when one needs you. [next]">
     <img class="raccoon a" src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="Arakun raccoon">
     <div class="pad">
       <div class="eyebrow a">Karlo · Rik · Dani</div>
@@ -158,8 +205,8 @@ Karlo is out sick today, so you'll get me. Dani is in the chat.">
   </section>
 
   <!-- 02 -->
-  <section class="slide" data-name="One of us, one month" data-notes="This is Karlo's month. He's home sick, so I'm telling it for him.
-Every session he ran from Oct 27 to Nov 27.">
+  <section class="slide" data-name="One of us, one month" data-time="10" data-notes="This is Karlo’s month. [pause]
+Every agent session he ran, from October 27 to November 27. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 1 · The month</div>
       <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em;line-height:.95">One of us.</div>
@@ -170,7 +217,7 @@ Every session he ran from Oct 27 to Nov 27.">
   </section>
 
   <!-- 03 -->
-  <section class="slide" data-name="185 sessions" data-notes="185 agent sessions in one month.">
+  <section class="slide" data-name="185 sessions" data-time="8" data-notes="*185* agent sessions. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 1 · The month</div>
       <div class="giant a" style="margin-top:16px;font-size:240px" data-count="185">185</div>
@@ -180,7 +227,7 @@ Every session he ran from Oct 27 to Nov 27.">
   </section>
 
   <!-- 04 -->
-  <section class="slide" data-name="25 projects" data-notes="Across 25 projects: clients, side projects, and Arakun itself.">
+  <section class="slide" data-name="25 projects" data-time="8" data-notes="Across *25* projects. Client work, side projects, and Arakun itself. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 1 · The month</div>
       <div class="giant a" style="margin-top:16px;font-size:240px" data-count="25">25</div>
@@ -191,7 +238,7 @@ Every session he ran from Oct 27 to Nov 27.">
   </section>
 
   <!-- 05 -->
-  <section class="slide" data-name="15 in a day" data-notes="On his busiest day: 15 sessions.">
+  <section class="slide" data-name="15 in a day" data-time="8" data-notes="*15* sessions in a single day. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 1 · The month</div>
       <div class="giant a" style="margin-top:16px;font-size:240px" data-count="15">15</div>
@@ -201,8 +248,10 @@ Every session he ran from Oct 27 to Nov 27.">
   </section>
 
   <!-- 06 -->
-  <section class="slide" data-name="How's it going" data-notes="And this is the problem. He typed “how's it going?” to an agent 148 times.
-Pause here. Let it land.">
+  <section class="slide" data-name="How's it going" data-time="15" data-notes="And here is the problem. [pause]
+He typed *“how’s it going?”* to an agent… [pause]
+*148 times.* [pause]
+That’s the job now. Checking in. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 2 · The problem</div>
       <div class="giant a amber" style="margin-top:16px;font-size:240px"><span data-count="148">148</span>×</div>
@@ -212,7 +261,7 @@ Pause here. Let it land.">
   </section>
 
   <!-- 07 -->
-  <section class="slide" data-name="Not just code" data-notes="And the agents weren't only writing code.">
+  <section class="slide" data-name="Not just code" data-time="5" data-notes="And it isn’t just code. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 3 · What they did</div>
       <div class="title a" style="margin-top:16px;font-size:128px;letter-spacing:-.05em">Not just <span class="amber mark">code.</span></div>
@@ -221,8 +270,9 @@ Pause here. Let it land.">
   </section>
 
   <!-- 08 -->
-  <section class="slide" data-name="Browser, itemized" data-notes="54 sessions used the browser that sits next to the chat. Nearly 4,000 actions.
-629 screenshots: the agent checking its own work.">
+  <section class="slide" data-name="Browser, itemized" data-time="15" data-notes="The agents used the browser next to the chat almost *4,000 times*.
+They clicked. They typed. They read the console. [pause]
+And *629 times*, they took a screenshot to check their own work. [next]">
     <div class="pad" style="justify-content:flex-start">
       <div class="eyebrow a">Chapter 3 · What they did · 54 sessions</div>
       <h2 class="title a" style="margin-top:14px;font-size:64px"><span class="amber" data-count="3968">3,968</span> actions in the browser<br>next to the chat.</h2>
@@ -242,8 +292,9 @@ Pause here. Let it land.">
   </section>
 
   <!-- 09 -->
-  <section class="slide" data-name="4 min 55 s" data-notes="Nov 13: from a tweet to a finished application in under five minutes of agent work.
-13 turns. The rest of the time was us answering its questions.">
+  <section class="slide" data-name="4 min 55 s" data-time="15" data-notes="On November 13, an agent went from a tweet to a working application. [pause]
+*Under five minutes* of agent work. [pause]
+The rest of the time was us, answering its questions. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 3 · What they did · Nov 13</div>
       <div class="giant a amber" style="margin-top:16px;font-size:200px">4 min 55 s</div>
@@ -254,7 +305,8 @@ Pause here. Let it land.">
   </section>
 
   <!-- 10 -->
-  <section class="slide" data-name="Memory" data-notes="153 sessions picked up what earlier sessions learned. Nothing to explain twice.">
+  <section class="slide" data-name="Memory" data-time="10" data-notes="*153* sessions started with what earlier sessions learned.
+You never explain the same thing twice. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 3 · What they did</div>
       <div class="giant a" style="margin-top:16px;font-size:240px" data-count="153">153</div>
@@ -265,7 +317,8 @@ Pause here. Let it land.">
   </section>
 
   <!-- 11 -->
-  <section class="slide" data-name="1,427 designs in Doop" data-notes="Design too. 1,427 designs in Doop, our design canvas, across 23 canvases. These slides started there.">
+  <section class="slide" data-name="1,427 designs in Doop" data-time="12" data-notes="Design too. *1,427* designs on our design canvas. [pause]
+These slides started there. [next]">
     <img class="wall" src="https://doop.arakun.dev/a/86BaTty31I.jpg" alt="A wall of designs made in Doop: raccoon cards, a real estate explorer, The Arakun Times, an arakun.dev proposal and the Arakun phone app">
     <div class="wall-fade"></div>
     <div class="pad">
@@ -278,7 +331,8 @@ Pause here. Let it land.">
   </section>
 
   <!-- 12 -->
-  <section class="slide" data-name="Cloudflare, itemized" data-notes="And ops. Our whole Cloudflare account, run from Arakun: 158 Worker deploys, 10 new databases.">
+  <section class="slide" data-name="Cloudflare, itemized" data-time="12" data-notes="And ops. Our whole Cloudflare account runs from Arakun.
+*158* deploys. *Ten* new databases. [next]">
     <div class="pad" style="justify-content:flex-start">
       <div class="eyebrow a">Chapter 3 · What they did · 55 sessions</div>
       <h2 class="title a" style="margin-top:14px;font-size:64px">Our Cloudflare,<br>run from <span class="amber">Arakun.</span></h2>
@@ -298,7 +352,9 @@ Pause here. Let it land.">
   </section>
 
   <!-- 13 -->
-  <section class="slide" data-name="So we stopped asking" data-notes="So we stopped asking “how's it going?”. Arakun tells us.">
+  <section class="slide" data-name="So we stopped asking" data-time="10" data-notes="So we stopped asking how it’s going. [pause]
+*Arakun tells us.* [pause]
+Now it’s your turn. [next]">
     <div class="pad">
       <div class="eyebrow a">Chapter 4 · What we built</div>
       <div class="title a" style="margin-top:16px;font-size:112px;letter-spacing:-.05em">So we <span class="amber">stopped asking.</span></div>
@@ -308,10 +364,15 @@ Pause here. Let it land.">
   </section>
 
   <!-- 14 -->
-  <section class="slide" data-name="Vote" data-live data-notes="Your turn. Open arakun-demo.rikvisser.dev, or scan the code. Dani posts the link in the chat.
-The bars and the count move live as people vote.
-Which one hurts most? The winner is what I show live.
-Give it 30 seconds. If the page is down: use a Discord poll in the chat.">
+  <section class="slide" data-name="Vote" data-live data-time="160" data-notes="Open the link in the chat, or scan the code. [pause]
+One question: *which one hurts most with your agents today?* [wait 20 s, read the bars out loud]
+After you vote, you can react. Your reactions fly across this screen. [pause]
+OK. *Number N* is winning. Let me show you. [switch to Arakun]
+— 1 · “I’m not watching any of them. This one needs me. The island told me.”
+— 2 · “Same file, three agents. Each one has its own copy. Nobody breaks anybody.”
+— 3 · “I’m walking away.” [stand up] “My phone asks. I tap allow.”
+— 4 · “It needs a key. It doesn’t ask in the chat. It asks on a card. The agent never sees it.”
+[back to the slides] [next]">
     <div class="pad">
       <div style="display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:center">
         <div>
@@ -335,12 +396,8 @@ Give it 30 seconds. If the page is down: use a Discord poll in the chat.">
   </section>
 
   <!-- 15 -->
-  <section class="slide" data-name="You picked #N" data-winner data-live data-notes="The winner fills in by itself from the live votes.
-To pick it yourself, press 1, 2, 3 or 4. Press 0 to go back to the live result.
-1 · the island and inbox show which session waits for you.
-2 · three panes side by side, each session in its own worktree.
-3 · approve a permission from the phone, and walk away from the desk.
-4 · the agent asks for the secret through Arakun; it never lands in the chat.">
+  <section class="slide" data-name="You picked #N" data-winner data-live data-time="15" data-notes="You picked *#N*. [pause]
+That’s what you just saw. [next]">
     <div class="pad">
       <div class="eyebrow a live-dot"><span class="dot"></span>You voted · live from arakun-demo.rikvisser.dev · <span class="total">0</span> <span class="votes-word">votes</span></div>
       <div class="title a" style="margin-top:16px;font-size:112px;letter-spacing:-.05em;line-height:1">You picked <span class="amber" id="winner">…</span></div>
@@ -356,25 +413,33 @@ To pick it yourself, press 1, 2, 3 or 4. Press 0 to go back to the live result.
   </section>
 
   <!-- 16 · new -->
-  <section class="slide" data-name="11 installs" data-notes="Real numbers, as Brittany asked.
-11 installs. 3 of us use it every day. We want the next 10.
-Then ask, word for word:
-<em>“Which agent would you run in here first, and what would stop you?”</em>
-Answer in the chat. Dani and I read every one.">
+  <section class="slide" data-name="11 installs" data-time="45" data-notes="Real numbers. We have *11 installs*. Three of us use it every day. [pause]
+We want the next ten. [pause]
+So tell us: *which agent would you run in here first?* Tap it on the page. [read the top bar]
+And if something would stop you, write it in the box. I’m reading them now. [read one question] [next]">
     <div class="pad">
       <div class="eyebrow a">Where we are · 16 days public</div>
-      <div class="giant a" style="margin-top:16px;font-size:240px"><span data-count="11">11</span> <span style="font-size:.4em;letter-spacing:-.03em">installs.</span></div>
-      <div class="title a" style="margin-top:28px;font-size:44px">3 of us use it every day. <span class="amber">Help us find the next 10.</span></div>
-      <p class="sub a" style="margin-top:20px;font-size:28px">Which agent would you run in here first, and what would stop you?</p>
+      <div class="giant a" style="margin-top:10px;font-size:150px"><span data-count="11">11</span> <span style="font-size:.4em;letter-spacing:-.03em">installs.</span></div>
+      <div class="title a" style="margin-top:16px;font-size:38px">3 of us use it every day. <span class="amber">Help us find the next 10.</span></div>
+      <div class="a" style="margin-top:36px">
+        <div class="eyebrow live-dot"><span class="dot"></span>Which agent would you run in here first? · <span class="agent-total">0</span> <span class="answers-word">answers</span> on the page</div>
+        <div class="agents">
+          <div class="ag" data-ag="claude"><span class="nm">Claude Code</span><span class="track"><i></i></span><span class="v">0</span></div>
+          <div class="ag" data-ag="codex"><span class="nm">Codex</span><span class="track"><i></i></span><span class="v">0</span></div>
+          <div class="ag" data-ag="cursor"><span class="nm">Cursor</span><span class="track"><i></i></span><span class="v">0</span></div>
+          <div class="ag" data-ag="opencode"><span class="nm">OpenCode</span><span class="track"><i></i></span><span class="v">0</span></div>
+          <div class="ag" data-ag="droid"><span class="nm">Droid</span><span class="track"><i></i></span><span class="v">0</span></div>
+          <div class="ag" data-ag="other"><span class="nm">Other</span><span class="track"><i></i></span><span class="v">0</span></div>
+        </div>
+      </div>
     </div>
     <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
   </section>
 
   <!-- 17 -->
-  <section class="slide" data-name="One link" data-notes="One link. It's in the chat.
-curl -fsSL https://arakun.dev/install | sh
-We have 5 GitHub stars. We'll post the count when this call ends.
-Thank Brittany and hand back.">
+  <section class="slide" data-name="One link" data-time="20" data-notes="One link: *arakun.dev*. One line to install. [pause]
+Right now we have *5* GitHub stars. We’ll post the count when this call ends. [pause]
+Thank you, Brittany. Thanks, everyone.">
     <div class="pad">
       <div class="eyebrow a">One link · it’s in the chat</div>
       <div class="a" style="margin-top:16px;font-size:180px;font-weight:600;letter-spacing:-.05em;line-height:.95">arakun<span class="amber">.dev</span></div>
@@ -384,6 +449,7 @@ Thank Brittany and hand back.">
     <div class="foot"><span>arakun.dev</span><span>PostHog Community Demo Day · Nov 30</span></div>
   </section>
 
+  <div id="reactions" aria-hidden="true"></div>
 </div></div>
 
 <nav id="bar" aria-label="Slide controls">
@@ -399,23 +465,30 @@ Thank Brittany and hand back.">
 <button id="handle" aria-label="Show controls" title="Show controls (H)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
 
 <div id="presenter">
-  <div>
-    <div class="eyebrow" id="p-title"></div>
-    <div id="p-notes" style="margin-top:20px"></div>
+  <div id="p-top">
+    <div id="p-title"></div>
+    <div class="p-stat"><small>This slide</small><b id="p-slide">0:00</b> <span class="of">/ <span id="p-target">0:00</span></span><div id="p-slide-bar"><i></i></div></div>
+    <div class="p-stat"><small>Total · plan <span id="p-plan">0:00</span></small><b id="p-clock">0:00</b></div>
+    <div class="p-stat"><small>Pace</small><b id="p-pace">On time</b></div>
   </div>
+  <div id="p-notes"></div>
+  <div id="p-next"></div>
   <div id="p-side">
-    <div id="p-clock">0:00</div>
-    <div id="p-next"></div>
-    <button id="p-prev">← Previous</button>
-    <button id="p-nextb">Next →</button>
-    <button id="p-reset">Restart clock</button>
+    <div class="p-row"><button id="p-prev">← Back</button><button id="p-nextb">Next →</button><button id="p-reset">Restart clock</button></div>
     <div class="eyebrow">Live votes</div>
-    <div id="p-live" style="color:var(--muted);font:400 15px 'Geist Mono',monospace;line-height:1.5">Waiting for the vote page…</div>
+    <div id="p-live" class="p-mono">Waiting for the vote page…</div>
+    <div class="eyebrow">Agents</div>
+    <div id="p-agents" class="p-mono">No answers yet.</div>
+    <div class="eyebrow">Reactions</div>
+    <div id="p-rx" class="p-mono">None yet.</div>
     <div class="eyebrow">Winner (slide 15)</div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
       <button data-w="0">Live</button><button data-w="1">1</button><button data-w="2">2</button><button data-w="3">3</button><button data-w="4">4</button>
     </div>
+    <div class="eyebrow">Questions from the page <span id="p-qcount"></span></div>
+    <div id="p-questions"><button id="p-qauth">Show questions</button></div>
     <button id="p-reset-votes">Reset votes</button>
+    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · + − text size · 1–4 winner · 0 live</div>
   </div>
 </div>
 
@@ -454,8 +527,12 @@ Thank Brittany and hand back.">
     4: 'Secrets never touch the chat.'
   };
 
-  // Live votes from the vote page's API. Polled every 2 seconds on slides 14 and 15.
-  const API = 'https://arakun-demo.rikvisser.dev/api/results';
+  // Live data from the vote page's API, polled every 2 seconds: votes, agents, reactions.
+  const BASE = 'https://arakun-demo.rikvisser.dev/api';
+  const API = BASE + '/results';
+  let rxSince = -1;     // the last reaction seen; -1 until the first answer
+  let rxCount = 0;
+  const RX_LABEL = { need: 'I need this', wow: 'Wow', more: 'Show me more' };
   let live = null;      // the last result from the API
   let override = null;  // a winner picked by hand with 1–4; 0 goes back to live
 
@@ -494,22 +571,70 @@ Thank Brittany and hand back.">
       row.classList.toggle('win', win.includes(+row.dataset.res));
     });
     showWinner();
+
+    const agents = data.agents || {};
+    const agentMax = Math.max(1, ...Object.values(agents));
+    const agentTop = Math.max(...Object.values(agents), 0);
+    document.querySelectorAll('.agent-total').forEach(e => { e.textContent = fmt(data.agentTotal || 0); });
+    document.querySelectorAll('.answers-word').forEach(e => { e.textContent = data.agentTotal === 1 ? 'answer' : 'answers'; });
+    document.querySelectorAll('[data-ag]').forEach(row => {
+      const n = agents[row.dataset.ag] || 0;
+      row.querySelector('i').style.width = (n / agentMax * 100) + '%';
+      row.querySelector('.v').textContent = fmt(n);
+      row.classList.toggle('top', n > 0 && n === agentTop);
+    });
+
     if (isPresenter) {
       document.getElementById('p-live').textContent = data.total + (data.total === 1 ? ' vote · ' : ' votes · ') +
         [1, 2, 3, 4].map(k => '#' + k + ' ' + data.counts[k]).join(' · ') + (override ? ' · winner set by hand: #' + override : '');
+      const leader = (override ? [override] : data.leaders).join();
+      if (leader !== shownLeader) { shownLeader = leader; renderPresenter(false); }
+      const ranked = Object.entries(agents).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+      document.getElementById('p-agents').textContent = ranked.length
+        ? ranked.map(([k, n]) => document.querySelector('[data-ag="' + k + '"] .nm').textContent + ' ' + n).join(' · ')
+        : 'No answers yet.';
     }
+  }
+
+  // Each new reaction rises as a tag up the right side of the slide.
+  function floatReactions(list) {
+    const layer = document.getElementById('reactions');
+    list.slice(-16).forEach((r, i) => setTimeout(() => {
+      if (layer.childElementCount > 24) return;
+      const el = document.createElement('div');
+      el.className = 'rx';
+      el.textContent = RX_LABEL[r.kind] || 'Wow';
+      el.style.left = (760 + Math.random() * 220) + 'px';
+      el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }, i * 180));
   }
 
   async function poll() {
     try {
-      const r = await fetch(API, { cache: 'no-store' });
+      const r = await fetch(API + (rxSince >= 0 ? '?since=' + rxSince : ''), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
-      renderLive(await r.json());
+      const data = await r.json();
+      renderLive(data);
+      if (data.reactions && data.reactions.length) {
+        rxCount += data.reactions.length;
+        if (isPresenter) {
+          const tally = {};
+          data.reactions.forEach(x => { tally[x.kind] = (tally[x.kind] || 0) + 1; });
+          document.getElementById('p-rx').textContent = rxCount + ' so far · last: ' +
+            Object.entries(tally).map(([k, n]) => RX_LABEL[k] + ' ' + n).join(' · ');
+        } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          floatReactions(data.reactions);
+        }
+      }
+      rxSince = data.lastReaction || 0;
     } catch (e) {
       document.querySelectorAll('.live-dot').forEach(x => x.classList.add('live-off'));
     }
   }
-  setInterval(() => { if (isPresenter || 'live' in slides[idx].dataset) poll(); }, 2000);
+  // Reactions can come on any slide, so poll the whole time the deck is on screen.
+  setInterval(() => { if (!document.hidden) poll(); }, 2000);
 
   function go(n, broadcast = true) {
     n = Math.max(0, Math.min(total - 1, n));
@@ -527,12 +652,43 @@ Thank Brittany and hand back.">
     if (broadcast && channel) channel.postMessage({ idx });
   }
 
-  function renderPresenter() {
+  // The script uses three marks: *words to stress*, [stage cues], and lines starting with — for options.
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function formatScript(text) {
+    return text.split('\n').map(line => {
+      const alt = line.startsWith('— ');
+      let html = esc(alt ? line.slice(2) : line)
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]/g, '<span class="cue">$1</span>');
+      if (alt) html = html.replace(/^(\d) ·/, '<b>#$1</b> ·');
+      return '<div class="ln' + (alt ? ' alt' : '') + '">' + html + '</div>';
+    }).join('');
+  }
+  const times = slides.map(s => Number(s.dataset.time) || 0);
+  const planStart = i => times.slice(0, i).reduce((a, b) => a + b, 0);
+  const planTotal = planStart(total);
+  const clock = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s)) % 60).padStart(2, '0');
+  let slideStart = Date.now();
+
+  // "#N" and "Number N" in the script become the live leader, or the winner you picked.
+  function withLeader(text) {
+    const picks = override ? [override] : (live && live.leaders) || [];
+    if (!picks.length) return text;
+    const n = picks.join(' and ');
+    return text.replace(/Number N\b/g, (picks.length > 1 ? 'Numbers ' : 'Number ') + n).replace(/#N\b/g, picks.map(x => '#' + x).join(' and '));
+  }
+  let shownLeader = '';
+
+  function renderPresenter(resetTimer = true) {
     if (!isPresenter) return;
+    if (resetTimer) slideStart = Date.now();
     const s = slides[idx], nx = slides[idx + 1];
     document.getElementById('p-title').textContent = (idx + 1) + ' / ' + total + ' · ' + s.dataset.name;
-    document.getElementById('p-notes').innerHTML = s.dataset.notes || '';
-    document.getElementById('p-next').textContent = nx ? 'Next: ' + nx.dataset.name : 'Last slide';
+    document.getElementById('p-notes').innerHTML = formatScript(withLeader(s.dataset.notes || ''));
+    document.getElementById('p-target').textContent = clock(times[idx]);
+    document.getElementById('p-next').innerHTML = nx
+      ? '<b>Next: ' + esc(nx.dataset.name) + '</b> · ' + esc(withLeader(nx.dataset.notes || '').split('\n')[0].replace(/\*|\[[^\]]*\]/g, '').trim())
+      : '<b>Last slide.</b> Hand back to Brittany.';
   }
 
   // Scale the stage to the window.
@@ -583,11 +739,65 @@ Thank Brittany and hand back.">
   // Presenter view: notes, next slide, a clock. Both windows follow each other.
   if (isPresenter) {
     document.body.classList.add('presenter');
+    document.getElementById('p-plan').textContent = clock(planTotal);
     let t0 = Date.now();
+    // Slide time against its target, total time, and whether you're ahead of the plan.
     setInterval(() => {
-      const s = Math.floor((Date.now() - t0) / 1000);
-      document.getElementById('p-clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      const now = Date.now(), all = (now - t0) / 1000, here = (now - slideStart) / 1000;
+      document.getElementById('p-clock').textContent = clock(all);
+      document.getElementById('p-slide').textContent = clock(here);
+      const bar = document.getElementById('p-slide-bar');
+      bar.querySelector('i').style.width = Math.min(100, here / Math.max(1, times[idx]) * 100) + '%';
+      bar.classList.toggle('over', here > times[idx]);
+      const late = all - planStart(idx + 1), early = planStart(idx) - all;
+      const pace = document.getElementById('p-pace');
+      pace.textContent = late > 5 ? clock(late) + ' behind' : early > 5 ? clock(early) + ' ahead' : 'On time';
+      pace.classList.toggle('behind', late > 5);
     }, 500);
+
+    // Text size for the teleprompter: + and −, remembered.
+    const setSize = px => {
+      px = Math.max(20, Math.min(64, px));
+      document.documentElement.style.setProperty('--p-size', px + 'px');
+      try { localStorage.setItem('deck-p-size', px); } catch (e) {}
+      return px;
+    };
+    let size = setSize(Number(localStorage.getItem('deck-p-size')) || 34);
+    addEventListener('keydown', e => {
+      if (e.key === '+' || e.key === '=') size = setSize(size + 2);
+      else if (e.key === '-' || e.key === '_') size = setSize(size - 2);
+    });
+
+    // Questions from the page. Only the presenter reads them, with the reset token.
+    let lastQ = 0, qTimer = null;
+    async function loadQuestions(token) {
+      const box = document.getElementById('p-questions');
+      try {
+        const r = await fetch(BASE + '/questions', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); box.innerHTML = '<button id="p-qauth">Wrong token. Try again</button>'; bindAuth(); clearInterval(qTimer); return; }
+        const { questions } = await r.json();
+        localStorage.setItem('deck-reset-token', token);
+        document.getElementById('p-qcount').textContent = questions.length ? '· ' + questions.length : '';
+        box.innerHTML = questions.length ? questions.map(q =>
+          '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + '">' + esc(q.text) +
+          '<small>' + new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</small></div>').join('')
+          : '<div class="p-mono">No questions yet.</div>';
+        if (questions.length) lastQ = Math.max(lastQ, questions[0].id);
+      } catch (e) { /* keep the last list; try again next round */ }
+    }
+    function startQuestions(token) {
+      loadQuestions(token);
+      clearInterval(qTimer);
+      qTimer = setInterval(() => loadQuestions(token), 4000);
+    }
+    function bindAuth() {
+      document.getElementById('p-qauth').onclick = () => {
+        const token = (prompt('Reset token (from ~/.config/arakun-demo-day/reset-token):') || '').trim();
+        if (token) startQuestions(token);
+      };
+    }
+    bindAuth();
+    if (localStorage.getItem('deck-reset-token')) startQuestions(localStorage.getItem('deck-reset-token'));
     document.getElementById('p-prev').onclick = () => go(idx - 1);
     document.getElementById('p-nextb').onclick = () => go(idx + 1);
     document.getElementById('p-reset').onclick = () => { t0 = Date.now(); };
@@ -607,7 +817,10 @@ Thank Brittany and hand back.">
         if (!r.ok) throw new Error(r.status);
         localStorage.setItem('deck-reset-token', token);
         setWinner(0);
+        rxCount = 0; rxSince = -1;
+        document.getElementById('p-rx').textContent = 'None yet.';
         renderLive(await r.json());
+        startQuestions(token);
         out.textContent = 'Votes reset. New round. ' + out.textContent;
       } catch (e) {
         out.textContent = 'Reset failed: ' + e.message + '. Try ./scripts/reset-votes.sh.';
