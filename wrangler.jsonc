@@ -1,7 +1,9 @@
 {
   // Static assets only: the vote page in site/.
-  // It deploys to workers.dev. To serve it at arakun.dev/vote, add a route here.
+  // For now it lives on Rik's domain, in the RIVI account that owns the zone.
   "name": "arakun-demo-day",
+  "account_id": "11cac7608b348e25e8e8bd377ff3e2fa",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" }
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "arakun-demo.rikvisser.dev", "custom_domain": true }]
 }

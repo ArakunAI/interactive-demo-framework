@@ -23,6 +23,7 @@ The repo we run Arakun on, live, at PostHog's Community Demo Day on Nov 30, 2026
 
 ## Vote page
 
-Open `site/index.html` in a browser to try it. To publish it, log in with
-`npx wrangler login` once, then run `./scripts/deploy.sh`. It goes to workers.dev.
-The slides point at `arakun.dev/vote`; that needs a route on the arakun.dev site.
+Live at **https://arakun-demo.rikvisser.dev** (Worker `arakun-demo-day` in Rik's RIVI
+Cloudflare account, which owns the zone). Open `site/index.html` in a browser to try it
+locally. To publish, log in with `npx wrangler login` once, then run `./scripts/deploy.sh`.
+The slides still point at `arakun.dev/vote`; that needs a route on the arakun.dev site.

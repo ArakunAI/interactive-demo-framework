@@ -9,7 +9,7 @@ Arakun goes first. About 5 minutes.
 - [ ] Turn on Redacted mode. Turn off system notifications.
 - [ ] Open `slides/index.html` in Chrome. Press **P** for the presenter window, then **H**
       to hide the control bar. Share only the slides window.
-- [ ] The vote page is live (`./scripts/deploy.sh`), and the link is in the chat.
+- [ ] The vote page is live at https://arakun-demo.rikvisser.dev, and the link is in the chat.
 - [ ] The phone is paired and the screen is readable on camera.
 - [ ] Save `POSTHOG_PERSONAL_API_KEY` in Arakun's secret card once, before the call, so the
       results check works in demo 4. Or let the card come up live in demo 4.
